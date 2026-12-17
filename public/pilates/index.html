@@ -315,6 +315,9 @@ const X=[
 ['Magic circle double-leg lowers','Descentes des jambes au cercle','m',4,'core legs','ring','lowback neck','8 reps','8 répétitions',2,'Ring between the ankles; squeeze as you lower and lift the legs.','Cercle entre les chevilles ; pressez en descendant et en remontant les jambes.','dll'],
 ['Magic circle teaser','Teaser au cercle magique','m',4,'core arms','ring','lowback neck','5 reps','5 répétitions',2,'Ring in the hands, roll up to a full teaser and press the ring at the top.','Cercle en main, montez en teaser complet et pressez le cercle en haut.','teaser'],
 ['Banded teaser row','Teaser avec rowing à l’élastique','m',4,'core back arms','band','lowback','6 reps','6 répétitions',2,'Band around the feet in a teaser balance; row the elbows back without losing the V.','Élastique autour des pieds en équilibre teaser ; tirez les coudes sans perdre le V.','teaser3'],
+['Standing band bicep curl','Curl biceps debout à l’élastique','m',1,'arms','band','wrist','12 reps','12 répétitions',1.5,'Stand on the band with feet hip-width, palms facing forward; curl the hands toward the shoulders and lower with control.','Debout sur l’élastique, pieds largeur de hanches, paumes vers l’avant ; fléchissez les mains vers les épaules et redescendez avec contrôle.','curl'],
+['Band squat','Squat à l’élastique','m',1,'legs glutes','band','knee','12 reps','12 répétitions',2,'Stand on the band with feet shoulder-width, handles at the shoulders; sit back into a squat and press through the heels to stand.','Debout sur l’élastique, pieds largeur d’épaules, poignées aux épaules ; asseyez-vous en squat et poussez dans les talons pour remonter.','msquat'],
+['Band overhead press','Développé épaules à l’élastique','m',2,'arms','band','shoulder','10 reps','10 répétitions',1.5,'Band anchored under one foot, handle at shoulder height; press straight up overhead and lower with control.','Élastique sous un pied, poignée à hauteur d’épaule ; poussez bras tendu au-dessus de la tête et redescendez avec contrôle.','tricep'],
 ['Ball double-leg lowers','Descentes des jambes avec ballon','m',4,'core','ball','lowback neck','8 reps','8 répétitions',2,'Ball between the ankles; lower and lift with the low back anchored.','Ballon entre les chevilles ; descendez et remontez, bas du dos ancré.','dll'],
 ['Lunge with arm series','Fente avec série de bras','m',4,'legs glutes arms','weights','knee','8 each side','8 de chaque côté',3,'Hold a deep lunge and curl the weights, keeping the torso tall.','Tenez une fente profonde et fléchissez les haltères, buste droit.','wlunge'],
 ['Roller plank knee tucks','Planche sur rouleau avec genoux poitrine','m',4,'core arms','roller','wrist shoulder','8 reps','8 répétitions',2,'Shins on the roller, hands under the shoulders; pull the knees in and push back out.','Tibias sur le rouleau, mains sous les épaules ; ramenez les genoux et repoussez.','rolltuck'],
@@ -508,6 +511,7 @@ function eqProps(tp,g,eq){
   if(tp==='armopen'&&has('band'))return bandLine(g.a1[1],g.a2[1]);
   if(tp==='row'&&has('band'))return bandLine(g.a1[1],g.l1[2]);
   if((tp==='hamstring'||tp==='teaser3')&&has('band'))return bandLine(g.a1[1],g.l1[1]);
+  if(['curl','msquat','tricep'].includes(tp)&&has('band'))return bandLine(g.a1[1],g.l1[1]);
   if(tp==='clam'&&has('band'))return bandLine(g.l1[0],g.l2[0]);
   return[]}
 function bounds(tp,eq){
