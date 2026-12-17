@@ -703,7 +703,7 @@ function renderList(){
   $('list').innerHTML=['w','m','c'].map(p=>`<div class="ph"><h3>${u.ph[p]}</h3><i>${Math.round(tot[p])} min</i></div>${p==='m'&&out.m.length?`<div class="pills" aria-label="${u.hovm}">${musMin(out.m).map(([m,v])=>`<span style="background:${MC[m[0]]}">${lab(m)} · <b>${v} min</b></span>`).join('')}</div>`:''}<ol>${out[p].map(x=>`<li class="ex${p==='m'?' mx':''}" data-i="${x.i}" data-p="${p}"${p==='m'?` style="--mc:${MC[prim(x)]}"`:''}><div class="drag" aria-hidden="true">⠿</div><div class="n" style="background:${p==='m'?'var(--mc)':COL[p]}">${++k}</div><b>${esc(N(x))}</b><div class="dose">${esc(Dz(x))}<small>${x.t} min</small></div><p class="cue">${esc(C(x))}</p><div class="tags">${p==='m'?`<span class="mt">${find(MUS,prim(x))}</span>`:''}${x.l===4?`<span class="lv">${u.adv}</span>`:x.l===3?`<span class="lv">${u.int}</span>`:x.l===2?`<span>${u.bi}</span>`:''}${x.m.map(m=>`<span>${find(MUS,m)}</span>`).join('')}${x.e.map(e=>`<span>${find(EQ,e)}</span>`).join('')}</div><div class="acts"><button class="how" type="button" data-i="${x.i}" aria-expanded="false">${u.how}</button><button class="chg" type="button" data-c="${x.i}" aria-expanded="${openSwap===x.i}">${u.chg}</button></div>${openSwap===x.i?swapHTML(u,x,ok,used):''}${altHTML(u,x)}</li>`).join('')}</ol>`).join('');
 }
 
-let dragState=null;
+let dragState=null,scrollRAF=0;
 function startDrag(e){
   const li=e.target.closest('li.ex');if(!li)return;
   e.preventDefault();
@@ -718,28 +718,49 @@ function startDrag(e){
   ghost.style.top=rect.top+'px';
   document.body.appendChild(ghost);
   li.classList.add('dragging');
-  dragState={li,ol,p,id,ghost,offX:e.clientX-rect.left,offY:e.clientY-rect.top,target:null,dir:null};
+  dragState={li,ol,p,id,ghost,offY:e.clientY-rect.top,target:null,dir:null,lastY:e.clientY};
   document.addEventListener('pointermove',onDragMove);
   document.addEventListener('pointerup',onDragEnd);
+  scrollRAF=requestAnimationFrame(autoScrollTick);
 }
-function onDragMove(e){
-  if(!dragState)return;
-  const{ghost,offY,ol,li}=dragState;
-  ghost.style.top=(e.clientY-offY)+'px';
+function positionGhost(y){dragState.ghost.style.top=(y-dragState.offY)+'px'}
+function updateDropTarget(y){
+  const{ol,li}=dragState;
   const items=[...ol.querySelectorAll('li.ex')].filter(x=>x!==li);
   let target=null,dir=null;
   for(const it of items){
     const r=it.getBoundingClientRect();
-    if(e.clientY<r.top||e.clientY>r.bottom)continue;
-    target=it;dir=e.clientY<r.top+r.height/2?'before':'after';break;
+    if(y<r.top||y>r.bottom)continue;
+    target=it;dir=y<r.top+r.height/2?'before':'after';break;
   }
   if(dragState.target&&dragState.target!==target)dragState.target.classList.remove('drop-before','drop-after');
   if(target){target.classList.remove('drop-before','drop-after');target.classList.add(dir==='before'?'drop-before':'drop-after')}
   dragState.target=target;dragState.dir=dir;
 }
+const SCROLL_EDGE=80,SCROLL_SPEED=18;
+function autoScrollTick(){
+  if(!dragState)return;
+  const y=dragState.lastY,h=innerHeight;
+  let dy=0;
+  if(y<SCROLL_EDGE)dy=-SCROLL_SPEED*(1-y/SCROLL_EDGE);
+  else if(y>h-SCROLL_EDGE)dy=SCROLL_SPEED*(1-(h-y)/SCROLL_EDGE);
+  if(dy){
+    scrollBy(0,dy);
+    positionGhost(dragState.lastY);
+    updateDropTarget(dragState.lastY);
+  }
+  scrollRAF=requestAnimationFrame(autoScrollTick);
+}
+function onDragMove(e){
+  if(!dragState)return;
+  dragState.lastY=e.clientY;
+  positionGhost(e.clientY);
+  updateDropTarget(e.clientY);
+}
 function onDragEnd(){
   if(!dragState)return;
   const{li,ol,p,id,ghost,target,dir}=dragState;
+  cancelAnimationFrame(scrollRAF);
   document.removeEventListener('pointermove',onDragMove);
   document.removeEventListener('pointerup',onDragEnd);
   ghost.remove();li.classList.remove('dragging');
