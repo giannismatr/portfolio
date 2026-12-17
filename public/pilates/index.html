@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilates session builder</title>
+<meta name="claude:search" content="A Pilates session builder in French with an English switch, for beginner to advanced students. Pick difficulty, duration, muscle focus, injuries to protect and equipment, including a reformer, and it builds a timed warm-up, main block and cool-down. Each exercise has a small animated stick-figure demo, and the class saves as a printable PDF. Also called a créateur de séance Pilates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170d18);--ink:light-dark(#22131f,#f6ecf2);--soft:light-dark(#6d5a68,#bfaebb);
+--panel:light-dark(#3b1d3f,#2a1430);--pink:#f7d6dc;--coral:#ff5a3c;--warm:#ffad8f;--cool:#b79ad6;
+--card:light-dark(#fff,#21131f);--line:light-dark(#eadfe6,#3a2638);--tag:light-dark(#f6eef3,#2e1d2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);min-height:100vh}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--panel);color:var(--pink);padding:28px max(20px,3vw) 32px}
+aside h1{color:#fff;font-size:clamp(32px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+aside p.sub{margin:0 0 22px;color:#e9c4cd}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:700;color:#fff;margin-bottom:8px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0;margin:0}
+.opts span{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #8a5f8c;color:#f7d6dc;cursor:pointer;font-size:15px;user-select:none}
+.opts input:checked+span{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+.opts input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.hint{font-size:13px;color:#d5aebb;margin:6px 0 0}
+main{padding:28px max(20px,4vw) 48px;max-width:980px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.top h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0;font-weight:800}
+.meta{color:var(--soft);margin:6px 0 0}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.bar{display:flex;height:54px;border-radius:14px;overflow:hidden;margin:8px 0 6px;gap:3px}
+.bar2{display:flex;gap:3px;margin:0 0 6px}
+.mb>span{min-height:16px}
+.bar2 span:not(.sp){border-radius:8px;text-overflow:ellipsis}
+.bar2:empty{display:none}
+li.ex.mx{background:color-mix(in srgb,var(--mc) 16%,var(--card));border-color:color-mix(in srgb,var(--mc) 60%,var(--line))}
+.tags span.mt{background:var(--mc);color:#2a1430;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.pills span{color:#2a1430;border-radius:16px;padding:6px 14px;font-size:15px}
+.mrows{flex:1 1 100%;display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.mrows>b{font-size:15px}
+.mr{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;align-items:center;gap:12px;font-size:15px}
+.mr .tr{height:14px;background:var(--tag);border-radius:7px;overflow:hidden}
+.mr i{display:block;height:100%;border-radius:7px}
+.mr>b{text-align:right}
+.bar2{flex-wrap:wrap;row-gap:8px}
+.mleg{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
+.bar2 .mleg span{display:inline-flex;align-items:center;gap:6px;padding:0;font-weight:500;font-size:14px;opacity:1;color:var(--ink)}
+.mleg i{width:12px;height:12px;border-radius:3px;flex:none}
+.tl{position:relative}
+.tl .bar2{position:absolute;left:0;right:0;top:calc(100% - 2px);z-index:5;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s;filter:drop-shadow(0 8px 16px rgb(40 10 40/.25))}
+.tl.show .bar2{opacity:1;visibility:visible;transform:none}
+.bar div[data-p=m][tabindex]{cursor:help;text-decoration:underline dotted 2px;text-underline-offset:4px}
+.bar div[data-p=m]:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.tl .bar2{transition:none}}
+.mb{position:relative;display:flex;min-width:0}
+.mb>span{border-right:3px solid var(--bg)}
+.mb>span:last-of-type{border-right:0}
+.hd{position:absolute;top:-6px;bottom:-6px;width:24px;margin-left:-12px;cursor:ew-resize;touch-action:none;display:grid;place-items:center;z-index:2}
+.hd::after{content:'';width:6px;height:100%;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.hd:focus-visible{outline:3px solid var(--coral);border-radius:6px}
+#pct:empty{display:none}
+#pct{margin-top:14px;background:rgb(255 255 255/.08);border-radius:14px;padding:12px 14px}
+#pct b{display:block;color:#fff;margin-bottom:8px}
+#pct label{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 1.2em;align-items:center;gap:8px;margin-bottom:6px;color:#f7d6dc}
+#pct input{font:inherit;font-size:16px;min-height:40px;width:100%;border-radius:10px;border:1.5px solid #8a5f8c;background:transparent;color:#fff;padding:0 8px;text-align:right}
+#pct input:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#pct p{margin:8px 0 0;font-size:14px;font-weight:700;color:#fff}
+#pct p.bad{color:#ffb4a3}
+.bar2 span{padding:0 8px;display:flex;align-items:center;justify-content:center;color:#2a1430;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;opacity:.85}
+.mus{display:grid;gap:6px;margin:0 0 14px;background:var(--tag);border-radius:14px;padding:12px 14px}
+.mus h4{margin:0 0 2px;font-size:15px}
+.mr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.2em;align-items:center;gap:10px;font-size:14px}
+.mr i{display:block;height:12px;border-radius:6px;background:var(--coral)}
+.mr b{text-align:right}
+.slot{color:var(--coral);font-weight:700}
+.bar div{display:flex;align-items:center;padding:0 12px;color:#2a1430;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden}
+.legend{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-bottom:22px}
+.ph{margin:26px 0 10px;display:flex;align-items:baseline;gap:10px}
+.ph h3{margin:0;font-size:22px}
+.ph i{font-style:normal;color:var(--soft)}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+li.ex{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#2a1430}
+.ex b{font-size:18px}
+.dose{text-align:right;font-weight:700;white-space:nowrap}
+.dose small{display:block;color:var(--soft);font-weight:400;font-size:13px}
+.cue{grid-column:2/4;margin:2px 0 0;color:var(--soft);font-size:15px}
+.tags{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tags span{background:var(--tag);border-radius:10px;padding:2px 9px;font-size:13px}
+.how{grid-column:2/4;justify-self:start;min-height:40px;padding:0 16px;border-color:var(--coral);color:var(--coral);font-size:15px;margin-top:4px}
+.how:hover,.how[aria-expanded=true]{background:var(--coral);color:#fff}
+#pop{position:fixed;z-index:9;width:260px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 12px 32px rgb(40 10 40/.22)}
+#pop svg{display:block;width:100%;height:150px;background:var(--tag);border-radius:12px}
+#pop b{display:block;margin-top:10px;font-size:16px}
+#pop p{margin:2px 0 0;font-size:14px;color:var(--soft);line-height:1.4}
+.tags span.lv{background:var(--coral);color:#fff}
+@media(max-width:520px){li.ex{grid-template-columns:40px minmax(0,1fr)}.dose{grid-column:2;text-align:left}.cue,.tags,.how{grid-column:1/3}}
+.note{background:var(--tag);border-radius:16px;padding:14px 18px;margin-top:26px;font-size:15px}
+.note h4{margin:0 0 6px;font-size:16px}
+.note ul{margin:0;padding-left:18px}
+.warn{color:var(--coral);font-weight:700}
+.fine{font-size:13px;color:var(--soft);margin-top:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.gap{background:var(--coral);color:#fff;border-radius:16px;padding:14px 18px;margin:0 0 16px}
+.gap p{margin:0 0 10px;font-weight:500}
+.gap div{display:flex;flex-wrap:wrap;gap:8px}
+.gap button{border-color:#fff;color:#fff;min-height:40px}
+.gap button:hover{background:#fff;color:var(--coral)}
+.gap button.ghost{border-style:dashed}
+.alt{grid-column:2/4;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--tag);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px}
+.alt i{font-style:normal;color:var(--coral);font-weight:700}
+.alt .how{margin:0;min-height:36px}
+.acts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.acts .how{margin:0}
+.chg{min-height:40px;padding:0 16px;font-size:15px;border-color:var(--line)}
+.chg[aria-expanded=true]{border-color:var(--ink)}
+.swp{grid-column:2/4;background:var(--tag);border-radius:14px;padding:12px 14px;margin-top:6px;display:grid;gap:10px}
+.swp>p{margin:0;font-weight:700}
+.so{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.so div{flex:1 1 14em}
+.so span{display:block;font-size:14px;color:var(--soft)}
+.so .how{margin:0;min-height:36px}
+.so .pick{min-height:36px;background:var(--coral);border-color:var(--coral);color:#fff}
+@media(max-width:520px){.acts,.swp{grid-column:1/3}}
+@media(max-width:520px){.alt{grid-column:1/3}}
+#lang{display:inline-flex;border:1.5px solid #8a5f8c;border-radius:22px;margin-bottom:18px;overflow:hidden}
+#lang button{border:0;border-radius:0;min-height:40px;padding:0 16px;color:#f7d6dc;font-size:14px}
+#lang button[aria-pressed=true]{background:#fff;color:#3b1d3f}
+#lang button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <div id="lang" role="group" aria-label="Langue / Language"><button type="button" data-l="fr" lang="fr">Français</button><button type="button" data-l="en" lang="en">English</button></div>
+  <h1 data-t="h1">Créateur de séance Pilates</h1>
+  <p class="sub" data-t="sub"></p>
+  <form id="f">
+    <fieldset><legend data-t="lvl"></legend><div class="opts" id="o-lvl"></div></fieldset>
+    <fieldset><legend data-t="dur"></legend><div class="opts" id="o-dur"></div></fieldset>
+    <fieldset><legend data-t="mus"></legend><div class="opts" id="o-mus"></div><p class="hint" data-t="musH"></p><div id="pct"></div></fieldset>
+    <fieldset><legend data-t="stu"></legend><div class="opts inj" id="o-stu"></div><p class="hint" data-t="stuH"></p></fieldset>
+    <fieldset><legend data-t="eq"></legend><div class="opts" id="o-eq"></div><p class="hint" data-t="eqH"></p></fieldset>
+  </form>
+</aside>
+<main>
+  <div class="top">
+    <div><h2 id="title"></h2><p class="meta" id="meta"></p></div>
+    <div class="btns"><button class="pri" id="shuffle" type="button" data-t="shuffle"></button><button id="pdf" type="button" hidden data-t="pdf"></button><button id="copy" type="button" data-t="copy"></button></div>
+  </div>
+  <div id="gap"></div>
+  <div class="tl"><div class="bar" id="bar"></div>
+  <div class="bar2" id="bar2"></div></div>
+  <div class="legend"><span>0 min</span><span id="end"></span></div>
+  <div id="list"></div>
+  <div id="notes"></div>
+  <p class="fine" data-t="fine"></p>
+</main>
+</div>
+<div id="toast" role="status"></div>
+<div id="pop" role="tooltip" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+// [en name, fr name, phase, level, muscles, equipment, avoid, en dose, fr dose, minutes, en cue, fr cue, animation]
+const X=[
+['Diaphragmatic breathing','Respiration diaphragmatique','w',1,'core','','','6 slow breaths','6 respirations lentes',1,'Lie on your back, knees bent. Breathe wide into the ribs, exhale to draw the navel gently in.','Sur le dos, genoux pliés. Inspirez dans les côtes, expirez en rentrant doucement le nombril.','breathe'],
+['Pelvic curl','Enroulé du bassin','w',1,'glutes back mob','','','8 reps','8 répétitions',2,'Exhale and peel the spine up one bone at a time; inhale at the top, exhale to roll down.','Expirez et décollez la colonne vertèbre par vertèbre ; inspirez en haut, expirez pour redescendre.','bridge'],
+['Cat–cow','Chat–vache','w',1,'back mob','','wrist','8 reps','8 répétitions',1.5,'On hands and knees, round the spine up, then lengthen it into a gentle arch.','À quatre pattes, arrondissez le dos vers le plafond, puis allongez-le en un léger creux.','catcow'],
+['Supine knee sways','Balancier des genoux','w',1,'core mob','','','8 each side','8 de chaque côté',1.5,'Knees together, let them sway side to side while the shoulders stay heavy.','Genoux serrés, balancez-les d’un côté à l’autre en gardant les épaules lourdes.','kneesway'],
+['Toe taps','Toe taps','w',1,'core','','','10 each leg','10 par jambe',2,'Legs in tabletop, tap one toe down at a time without the pelvis rocking.','Jambes en table, posez une pointe de pied à la fois sans que le bassin bouge.','toetap'],
+['Arm arcs on the back','Arcs de bras au sol','w',1,'arms mob','','','8 reps','8 répétitions',1,'Float the arms overhead and back while the ribs stay soft on the mat.','Montez les bras au-dessus de la tête et revenez, les côtes restent posées.','armarcs'],
+['Chest lift','Relevé de buste','w',1,'core','','neck','10 reps','10 répétitions',2,'Hands behind the head, exhale to curl the upper back off the mat, gaze to the knees.','Mains derrière la tête, expirez pour enrouler le haut du dos, regard vers les genoux.','chest'],
+['Standing roll-down','Déroulé debout','w',1,'back mob','','lowback','5 reps','5 répétitions',1.5,'Nod the chin and roll down through the spine, knees soft; stack back up slowly.','Rentrez le menton et déroulez la colonne, genoux souples ; remontez lentement.','rolldown'],
+['Thoracic extension on roller','Extension thoracique sur rouleau','w',1,'back mob','roller','neck','6 reps','6 répétitions',1.5,'Roller under the upper back, hands support the head, open the chest over it.','Rouleau sous le haut du dos, mains derrière la tête, ouvrez la poitrine par-dessus.','thoracic'],
+['Band pull-apart','Écarté à l’élastique','w',1,'arms back','band','','12 reps','12 répétitions',1.5,'Arms at shoulder height, draw the band wide by sliding the shoulder blades back.','Bras à hauteur d’épaules, écartez l’élastique en rapprochant les omoplates.','armopen'],
+['Reformer footwork','Footwork au reformer','w',1,'legs','reformer','knee','10 each position','10 par position',3,'Heels, arches, toes and V position. Press out with control, resist the return.','Talons, voûtes, pointes et position en V. Poussez avec contrôle, freinez le retour.','footwork'],
+['Prances','Prances (petits pas)','w',1,'legs','reformer','knee','20 alternating','20 en alternance',1.5,'Feet on the bar, lower one heel under the bar while the other lifts, carriage still.','Pieds sur la barre, descendez un talon pendant que l’autre monte, chariot immobile.','prance'],
+['Supine arm pulls','Tirage des bras allongé','w',1,'arms back','reformer','shoulder','10 reps','10 répétitions',2,'Lying on the carriage, straps in hands, press the arms from the ceiling down to your hips.','Allongé sur le chariot, sangles en main, descendez les bras du plafond vers les hanches.','rarms'],
+
+['Hundred prep','Préparation du Hundred','m',1,'core','','','100 pumps, head down','100 battements, tête posée',2,'Legs in tabletop, head on the mat, pump the arms with 5 counts in and 5 out.','Jambes en table, tête au sol, battez des bras : 5 temps d’inspiration, 5 d’expiration.','hundredprep'],
+['The Hundred','Le Hundred','m',2,'core','','neck lowback','100 pumps','100 battements',2,'Curl the head up, legs at tabletop or extended at 45°, pump the arms with steady breath.','Enroulez la tête, jambes en table ou tendues à 45°, battez des bras avec un souffle régulier.','hundred'],
+['Half roll-back','Demi-enroulé arrière','m',1,'core','','','8 reps','8 répétitions',2,'Sit tall, knees bent, roll back halfway to C-curve and return without momentum.','Assis grand, genoux pliés, enroulez-vous à mi-chemin en C et revenez sans élan.','halfroll'],
+['Roll-up','Roll-up (enroulé)','m',3,'core back','','lowback neck','6 reps','6 répétitions',2,'Arms reach overhead, peel up one bone at a time, reach forward, then roll back down.','Bras au-dessus de la tête, enroulez-vous vertèbre par vertèbre, allongez-vous vers l’avant puis redescendez.','rollup'],
+['Single-leg stretch','Étirement d’une jambe','m',2,'core','','neck','10 each leg','10 par jambe',2,'Head up, switch legs with control; the pelvis stays still and the low back grounded.','Tête relevée, alternez les jambes avec contrôle ; le bassin reste stable et le bas du dos posé.','sls'],
+['Double-leg stretch','Étirement des deux jambes','m',3,'core','','neck lowback','8 reps','8 répétitions',2,'Reach arms and legs long together, circle the arms and hug the knees back in.','Allongez bras et jambes ensemble, faites un cercle avec les bras et ramenez les genoux.','dls'],
+['Criss-cross','Criss-cross (obliques)','m',2,'core','','neck lowback','10 each side','10 de chaque côté',2,'Rotate from the ribs toward the bent knee; the elbows stay wide.','Tournez depuis les côtes vers le genou plié ; les coudes restent ouverts.','sls'],
+['Dead bug','Dead bug','m',1,'core','','','8 each side','8 de chaque côté',2,'Lower opposite arm and leg away while the low back stays quiet on the mat.','Éloignez bras et jambe opposés pendant que le bas du dos reste calme au sol.','deadbug'],
+['Single-leg circles','Cercles d’une jambe','m',1,'core legs mob','','hip','5 each way per leg','5 par sens et par jambe',2,'One leg to the ceiling, draw small circles while the pelvis stays still.','Une jambe vers le plafond, dessinez de petits cercles, bassin immobile.','legcircle'],
+['Rolling like a ball','Rouler comme une balle','m',2,'core','','neck lowback','8 reps','8 répétitions',1.5,'Balance in a tight ball, roll back to the shoulder blades and return to balance.','En boule serrée, roulez jusqu’aux omoplates et revenez en équilibre.','rolling'],
+['Spine stretch forward','Étirement de la colonne vers l’avant','m',1,'back mob','','','5 reps','5 répétitions',1.5,'Sit tall, legs wide, round forward from the head down, then restack.','Assis grand, jambes écartées, enroulez-vous vers l’avant depuis la tête, puis redressez-vous.','spinestretch'],
+['Saw','La scie','m',2,'core back mob','','lowback','4 each side','4 de chaque côté',1.5,'Twist, then reach the little finger past the opposite little toe; exhale fully.','Tournez, puis allez chercher le petit orteil opposé avec le petit doigt ; expirez à fond.','saw'],
+['Swan prep','Préparation du cygne','m',1,'back','','lowback','6 reps','6 répétitions',1.5,'On the belly, press lightly into the forearms to lift the chest, eyes down.','Sur le ventre, appuyez légèrement sur les avant-bras pour soulever la poitrine, regard au sol.','swan'],
+['Single-leg kick','Coup de pied d’une jambe','m',2,'legs back','','knee lowback','8 each leg','8 par jambe',1.5,'Propped on the forearms, double-pulse each heel to the seat with the belly lifted.','En appui sur les avant-bras, envoyez chaque talon deux fois vers les fessiers, ventre engagé.','kick'],
+['Side-lying leg series','Série de jambe sur le côté','m',1,'glutes legs','','hip','10 each lift, both sides','10 par mouvement, des deux côtés',3,'Stack the hips, lift and lower, then small circles. The waist stays long.','Hanches empilées, montez et descendez, puis petits cercles. La taille reste longue.','sidelift'],
+['Clamshell','Coquillage','m',1,'glutes','','','12 each side','12 de chaque côté',2,'Heels together, open the top knee without the top hip rolling back.','Talons joints, ouvrez le genou du dessus sans que la hanche bascule en arrière.','clam'],
+['Banded clamshell','Coquillage avec élastique','m',2,'glutes','band','','15 each side','15 de chaque côté',2,'Band above the knees; pause at the top for one breath.','Élastique au-dessus des genoux ; marquez une respiration en haut.','clam'],
+['Swimming','La nage','m',2,'back glutes arms','','lowback neck','30 seconds','30 secondes',1.5,'Lift arms and legs a few centimetres and flutter, opposite arm and leg.','Décollez bras et jambes de quelques centimètres et battez, bras et jambe opposés.','swim'],
+['Bird dog','Bird dog (bras-jambe opposés)','m',1,'core back glutes','','wrist','8 each side','8 de chaque côté',2,'From hands and knees reach the opposite arm and leg long, pelvis level.','À quatre pattes, allongez le bras et la jambe opposés, bassin à niveau.','birddog'],
+['Forearm plank','Planche sur les avant-bras','m',1,'core arms','','shoulder','2 × 30 seconds','2 × 30 secondes',1.5,'Elbows under shoulders, one long line from head to heels; knees down is fine.','Coudes sous les épaules, une ligne de la tête aux talons ; genoux au sol possible.','fplank'],
+['Plank on hands','Planche sur les mains','m',2,'core arms','','wrist shoulder','2 × 30 seconds','2 × 30 secondes',1.5,'Press the floor away, ribs knitted, heels reaching back.','Repoussez le sol, côtes fermées, talons vers l’arrière.','plank'],
+['Side plank on forearm','Planche latérale sur l’avant-bras','m',2,'core arms','','shoulder','20 seconds each side','20 secondes de chaque côté',2,'Knees bent or legs long; lift the hips and keep the waist lifted.','Genoux pliés ou jambes tendues ; montez les hanches et gardez la taille soulevée.','sideplank'],
+['Leg pull front','Leg pull front','m',3,'core arms glutes','','wrist shoulder','6 each leg','6 par jambe',2,'From plank, lift one leg and lower without the hips moving.','En planche, levez une jambe et reposez-la sans bouger les hanches.','legpull'],
+['Knee push-up','Pompes sur les genoux','m',2,'arms core','','wrist shoulder','8 reps','8 répétitions',1.5,'Elbows hug the ribs, lower as one piece from head to knees.','Coudes près des côtes, descendez d’un bloc de la tête aux genoux.','pushup'],
+['Pilates push-up','Pompe Pilates','m',3,'arms core','','wrist shoulder','5 reps','5 répétitions',2,'Roll down, walk the hands out to plank, three push-ups, walk back and roll up.','Déroulez, marchez avec les mains jusqu’en planche, trois pompes, revenez et déroulez vers le haut.','pushup'],
+['Teaser prep','Préparation du Teaser','m',2,'core','','lowback','6 reps','6 répétitions',2,'One leg extended, roll up to balance on the tailbone, roll back down.','Une jambe tendue, enroulez-vous jusqu’à l’équilibre sur le coccyx, puis redescendez.','teaserprep'],
+['Teaser','Teaser','m',3,'core','','lowback neck','5 reps','5 répétitions',2,'Both legs at 45°, roll up into a V balance and lower with control.','Les deux jambes à 45°, enroulez-vous en équilibre en V et redescendez avec contrôle.','teaser'],
+['Open-leg rocker prep','Préparation open-leg rocker','m',3,'core','','lowback','6 reps','6 répétitions',1.5,'Hold the ankles, balance with legs extended; one rock back if steady.','Tenez les chevilles, en équilibre jambes tendues ; un roulé arrière si vous êtes stable.','rocker'],
+['Corkscrew','Tire-bouchon','m',3,'core','','lowback neck','4 each direction','4 dans chaque sens',2,'Legs to the ceiling, circle them as one unit, shoulders anchored.','Jambes vers le plafond, faites-les tourner d’un bloc, épaules ancrées.','corkscrew'],
+['Shoulder bridge with leg lift','Pont avec levée de jambe','m',3,'glutes legs core','','knee lowback','5 each leg','5 par jambe',2,'Hold the bridge, extend one leg up and lower it without the hips dropping.','Tenez le pont, tendez une jambe vers le haut et redescendez sans que les hanches tombent.','bridgelift'],
+['Bridge with ball squeeze','Pont avec ballon serré','m',1,'glutes legs','ball','','12 reps','12 répétitions',2,'Ball between the knees, squeeze as you peel up into a bridge.','Ballon entre les genoux, serrez en montant en pont.','bridge'],
+['Magic circle bridge','Pont au cercle magique','m',2,'glutes legs','ring','','12 reps','12 répétitions',2,'Ring between the thighs; pulse the squeeze at the top for three counts.','Cercle entre les cuisses ; pressez trois fois en haut.','bridge'],
+['Magic circle chest press','Presse pectorale au cercle','m',1,'arms','ring','','12 reps','12 répétitions',1.5,'Hold the ring at chest height and press the palms together on the exhale.','Cercle à hauteur de poitrine, pressez les paumes l’une vers l’autre en expirant.','armopen'],
+['Standing arm series','Série de bras debout','m',1,'arms','weights','shoulder','8 each move','8 par mouvement',2.5,'Biceps curls, chest expansion and hug-a-tree with light weights, ribs closed.','Flexions des biceps, ouverture de poitrine et « hug a tree » avec haltères légers, côtes fermées.','curl'],
+['Seated band row','Rowing assis à l’élastique','m',1,'back arms','band','','12 reps','12 répétitions',2,'Band around the feet, sit tall and row the elbows back past the ribs.','Élastique autour des pieds, assis grand, tirez les coudes vers l’arrière.','row'],
+['Heel raises in Pilates V','Relevés de talons en V','m',1,'legs','','','15 reps','15 répétitions',1.5,'Heels together, toes apart; rise through the big toe and lower slowly.','Talons joints, pointes écartées ; montez sur le gros orteil et redescendez lentement.','heelraise'],
+['Wall squat with ball','Squat au mur avec ballon','m',1,'legs glutes','ball','knee','10 reps','10 répétitions',2,'Ball behind the low back on a wall, bend the knees to about 90° and return.','Ballon entre le bas du dos et le mur, pliez les genoux à environ 90° et remontez.','squat'],
+['Side kick front and back','Side kick avant-arrière','m',2,'glutes legs core','','hip','10 each side','10 de chaque côté',2.5,'Lying on your side, kick the top leg forward twice and sweep it back.','Allongé sur le côté, lancez la jambe du dessus deux fois vers l’avant puis vers l’arrière.','sidekick'],
+['Roller bridge marches','Pont sur rouleau en marche','m',2,'core glutes','roller','lowback','8 each leg','8 par jambe',2,'Feet on the roller, hold a bridge and lift one foot at a time.','Pieds sur le rouleau, tenez le pont et levez un pied à la fois.','bridgemarch'],
+['Dead bug on roller','Dead bug sur rouleau','m',2,'core','roller','','8 each side','8 de chaque côté',2,'Lying lengthwise on the roller, lower opposite arm and leg while balancing.','Allongé sur le rouleau, éloignez bras et jambe opposés en gardant l’équilibre.','deadbug'],
+['Reformer hundred','Hundred au reformer','m',2,'core','reformer','neck','100 pumps','100 battements',2,'Straps in hands, curl up and pump the arms against the springs.','Sangles en main, enroulez le buste et battez des bras contre les ressorts.','rhundred'],
+['Reformer bridging','Pont au reformer','m',1,'glutes legs','reformer','','10 reps','10 répétitions',2,'Feet on the footbar, roll into a bridge, press the carriage out and in.','Pieds sur la barre, montez en pont, poussez le chariot et ramenez-le.','rbridge'],
+['Reformer rowing','Rowing au reformer','m',2,'arms back','reformer','shoulder','6 each move','6 par mouvement',2.5,'Seated facing the straps, row the elbows back and reach forward again.','Assis face aux sangles, tirez les coudes en arrière puis allongez les bras devant.','rrow'],
+['Feet in straps series','Série pieds dans les sangles','m',1,'legs glutes mob','reformer','hip','8 each move','8 par mouvement',3,'Frogs, leg lowers and circles with the pelvis anchored.','Grenouilles, descentes de jambes et cercles, bassin ancré.','rfrog'],
+['Elephant','L’éléphant','m',2,'core legs mob','reformer','wrist lowback','8 reps','8 répétitions',2,'Hands on the footbar, hips high, move the carriage with the legs only.','Mains sur la barre, hanches hautes, déplacez le chariot avec les jambes seulement.','elephant'],
+['Knee stretches','Knee stretches','m',3,'core legs','reformer','wrist knee','10 reps','10 répétitions',2,'Kneeling, round the back and push the carriage out with the legs.','À genoux, dos arrondi, poussez le chariot avec les jambes.','kneestretch'],
+['Coordination','Coordination','m',2,'core arms legs','reformer','neck','8 reps','8 répétitions',2,'Curl up, press arms down and legs out, open and close the legs, then fold back in.','Enroulez le buste, bras vers le bas et jambes tendues, ouvrez-fermez les jambes, puis repliez.','rcoord'],
+['Short spine','Short spine','m',3,'core back mob','reformer','lowback neck','5 reps','5 répétitions',2.5,'Feet in straps, lift the legs overhead, bend the knees and roll the spine down slowly.','Pieds dans les sangles, montez les jambes au-dessus de la tête, pliez les genoux et déroulez lentement.','rshort'],
+['Long stretch','Long stretch','m',3,'core arms','reformer','wrist shoulder','6 reps','6 répétitions',2,'Plank with hands on the bar, push the carriage back with the whole body as one line.','En planche, mains sur la barre, repoussez le chariot avec tout le corps aligné.','rlong'],
+['Stomach massage round','Stomach massage dos rond','m',2,'core legs','reformer','lowback','10 reps','10 répétitions',2,'Sit on the carriage, round the back, feet on the bar and press the legs out and in.','Assis sur le chariot, dos rond, pieds sur la barre, poussez et ramenez les jambes.','rstomach'],
+['Side splits','Side splits (écart latéral)','m',2,'legs glutes','reformer','hip knee','10 reps','10 répétitions',2,'Stand with one foot on the platform and one on the carriage, open the legs wide and close with control.','Debout, un pied sur la plateforme et l’autre sur le chariot, écartez les jambes et refermez avec contrôle.','rsplits'],
+['Standing lunge','Fente debout','m',2,'legs glutes','reformer','knee','8 each side','8 de chaque côté',3,'Front foot on the platform, back foot against the shoulder rest; slide the carriage back into a lunge.','Pied avant sur la plateforme, pied arrière contre l’appui d’épaule ; reculez le chariot en fente.','rlunge'],
+['Kneeling chest expansion','Ouverture thoracique à genoux','m',1,'arms back','reformer','knee','8 reps','8 répétitions',2,'Kneel facing the straps, pull the arms back past the hips and turn the head.','À genoux face aux sangles, tirez les bras derrière les hanches et tournez la tête.','rkneel'],
+['Seated hug a tree','Hug a tree assis','m',1,'arms','reformer','shoulder','8 reps','8 répétitions',2,'Sit facing away from the straps, arms wide, then close them in front as if hugging a tree.','Assis dos aux sangles, bras ouverts, refermez-les devant vous comme pour enlacer un arbre.','rseat'],
+['Pulling straps','Pulling straps (tirage sur le box)','m',2,'back arms','reformer','lowback','8 reps','8 répétitions',2,'Lying prone on the box, pull the straps from overhead down to your sides and lift the chest.','Sur le ventre sur le box, tirez les sangles vers vos flancs et soulevez la poitrine.','rpull'],
+['Leg circles in straps','Cercles de jambes en sangles','m',1,'legs mob','reformer','hip','5 each direction','5 dans chaque sens',2,'Feet in straps, draw circles with straight legs, the pelvis still on the carriage.','Pieds dans les sangles, dessinez des cercles jambes tendues, bassin immobile.','rcircles'],
+['Single-leg press','Presse sur une jambe','m',1,'legs glutes','reformer','knee','10 each leg','10 par jambe',2.5,'One foot on the bar, the other in tabletop; press out and resist the return.','Un pied sur la barre, l’autre jambe en table ; poussez et freinez le retour.','rsingle'],
+['Side-lying leg press','Presse de jambe sur le côté','m',2,'glutes legs','reformer','hip','10 each side','10 de chaque côté',2.5,'Lying on your side, bottom foot on the bar, press the carriage out with a long waist.','Allongé sur le côté, pied du dessous sur la barre, poussez le chariot en gardant la taille longue.','rside'],
+['Short box round back','Short box dos rond','m',2,'core','reformer','lowback','6 reps','6 répétitions',2,'Sit on the box, feet under the strap, curl the pelvis under and roll back to a C-curve.','Assis sur le box, pieds sous la sangle, enroulez le bassin et reculez en C.','rbox'],
+
+["Child's pose",'Posture de l’enfant','c',1,'back mob','','knee','5 breaths','5 respirations',1.5,'Sit back toward the heels with the arms long; breathe into the back ribs.','Asseyez-vous vers les talons, bras allongés ; respirez dans le dos.','child'],
+['Mermaid side stretch','Étirement de la sirène','c',1,'mob back','','knee','3 each side','3 de chaque côté',1.5,'Seated with legs folded, reach one arm overhead and bend to the side.','Assis jambes repliées, montez un bras au-dessus de la tête et inclinez-vous sur le côté.','mermaid'],
+['Figure-four stretch','Étirement en 4','c',1,'glutes mob','','','30 seconds each side','30 secondes de chaque côté',2,'On your back, cross one ankle over the opposite knee and draw it in.','Sur le dos, croisez une cheville sur le genou opposé et ramenez vers vous.','fig4'],
+['Band hamstring stretch','Étirement des ischios à l’élastique','c',1,'legs mob','band','','30 seconds each leg','30 secondes par jambe',2,'Band around the foot, lift the straight leg until you feel a gentle stretch.','Élastique autour du pied, montez la jambe tendue jusqu’à un étirement doux.','hamstring'],
+['Seated spine twist','Torsion assise','c',1,'back mob','','','3 each side','3 de chaque côté',1.5,'Sit tall, arms wide, rotate from the waist with two pulses.','Assis grand, bras ouverts, tournez depuis la taille en deux temps.','twist'],
+['Knee hug and rock','Genoux poitrine et bercement','c',1,'back','','','5 breaths','5 respirations',1,'Hug both knees in and rock gently side to side.','Serrez les genoux contre vous et bercez-vous doucement.','kneehug'],
+['Chest opener on roller','Ouverture de poitrine sur rouleau','c',1,'arms mob','roller','shoulder','6 breaths','6 respirations',2,'Lying along the roller, let the arms open wide with palms up.','Allongé sur le rouleau, laissez les bras s’ouvrir, paumes vers le haut.','armarcs'],
+['Supine twist','Torsion au sol','c',1,'back mob','','lowback','30 seconds each side','30 secondes de chaque côté',1.5,'Drop both knees to one side, head turns the other way.','Laissez tomber les genoux d’un côté, la tête tourne de l’autre.','kneesway'],
+['Final roll-up to standing','Déroulé final debout','c',1,'back mob','','lowback','3 reps','3 répétitions',1,'Slow standing roll-down and restack, finishing with three breaths.','Déroulé lent debout puis redressement, terminez par trois respirations.','rolldown'],
+['Reformer mermaid','Sirène au reformer','c',1,'mob back','reformer','knee','3 each side','3 de chaque côté',2,'Seated sideways, one hand on the bar, push the carriage out as you side-bend.','Assis de côté, une main sur la barre, poussez le chariot en vous inclinant.','rmermaid'],
+['Standing hamstring stretch','Étirement des ischios debout','c',1,'legs mob','reformer','lowback','30 seconds','30 secondes',1.5,'Hands on the bar, hinge at the hips and lengthen the back of the legs.','Mains sur la barre, basculez depuis les hanches et allongez l’arrière des jambes.','rham'],
+['Strap leg stretch','Étirement de jambe en sangle','c',1,'legs mob','reformer','hip','30 seconds each leg','30 secondes par jambe',2,'One foot in a strap, draw the straight leg toward you and breathe.','Un pied dans la sangle, ramenez la jambe tendue vers vous et respirez.','rstrap'],
+['Kneeling hip flexor stretch','Étirement des fléchisseurs de hanche','c',1,'mob legs','reformer','knee','30 seconds each side','30 secondes de chaque côté',2,'Front foot on the platform, back knee on the carriage; let the carriage slide back gently.','Pied avant sur la plateforme, genou arrière sur le chariot ; laissez le chariot reculer doucement.','rhip'],
+['Chair seated footwork','Footwork assis sur la chaise','w',1,'legs','chair','knee','10 each position','10 par position',2.5,'Sit tall on the chair, feet on the pedal; press it down with control and let it rise slowly.','Assis grand sur la chaise, pieds sur la pédale ; poussez-la avec contrôle et laissez-la remonter lentement.','cfoot'],
+['Chair spine stretch','Étirement de la colonne sur la chaise','w',1,'back mob','chair','','5 reps','5 répétitions',1.5,'Seated, hands on the pedal, round forward and press the pedal down, then restack.','Assis, mains sur la pédale, enroulez-vous vers l’avant en poussant la pédale, puis redressez-vous.','cspine'],
+['Chair single-leg pumping','Pompage d’une jambe debout','m',1,'legs glutes','chair','knee hip','10 each leg','10 par jambe',2,'Stand tall facing the chair, one foot on the pedal; press it down without leaning.','Debout face à la chaise, un pied sur la pédale ; poussez-la sans vous pencher.','cpump'],
+['Going up front','Montée avant (going up front)','m',2,'legs glutes core','chair','knee','5 each leg','5 par jambe',3,'One foot on the seat, the other on the pedal; step up tall and lower the pedal slowly.','Un pied sur l’assise, l’autre sur la pédale ; montez en restant grand et redescendez lentement.','cstep'],
+['Chair triceps press','Triceps à la chaise','m',1,'arms','chair','shoulder wrist','10 reps','10 répétitions',2,'Sit on the floor facing away, hands behind on the pedal; bend and straighten the elbows.','Assis au sol dos à la chaise, mains derrière sur la pédale ; pliez et tendez les coudes.','ctri'],
+['Chair swan','Cygne sur la chaise','m',2,'back arms','chair','lowback','6 reps','6 répétitions',2,'Lying prone on the seat, hands on the pedal; press down to lift the chest in one long line.','Sur le ventre sur l’assise, mains sur la pédale ; poussez pour soulever la poitrine dans une longue ligne.','cswan'],
+['Standing pike','Pike debout','m',3,'core arms','chair','wrist shoulder lowback','6 reps','6 répétitions',2,'Stand behind the pedal, hands on it; press down as the hips lift high over the hands.','Debout derrière la pédale, mains dessus ; poussez pendant que les hanches montent au-dessus des mains.','cpike'],
+['Chair seated leg press','Presse assise sur une jambe','m',2,'legs glutes','chair','knee','8 each leg','8 par jambe',2,'Seated tall, one foot on the pedal and the other leg lifted; press without the pelvis moving.','Assis grand, un pied sur la pédale et l’autre jambe levée ; poussez sans bouger le bassin.','csingle'],
+['Chair mermaid','Sirène sur la chaise','c',1,'mob back','chair','','3 each side','3 de chaque côté',2,'Sit sideways, one hand on the pedal; press it down as you side-bend and reach the other arm over.','Assis de côté, une main sur la pédale ; poussez-la en vous inclinant, l’autre bras par-dessus.','cmermaid'],
+['Chair hamstring stretch','Étirement des ischios à la chaise','c',1,'legs mob','chair','lowback','30 seconds each leg','30 secondes par jambe',2,'Heel on the seat, standing leg straight; hinge forward from the hips with a long back.','Talon sur l’assise, jambe d’appui tendue ; penchez-vous depuis les hanches, dos long.','cham'],
+['Chair seated heel pumps','Pompes de talons assis','w',1,'legs','chair','knee','15 reps','15 répétitions',2,'Seated on the chair, balls of the feet on the pedal; lower and lift the heels in small pulses.','Assis sur la chaise, avant-pieds sur la pédale ; descendez et montez les talons par petites pulsations.','cfoot'],
+['Kneeling arm press','Presse des bras à genoux','w',1,'arms core','chair','knee wrist','10 reps','10 répétitions',2,'Kneel facing the chair, hands on the pedal; press it down with straight arms and a long spine.','À genoux face à la chaise, mains sur la pédale ; poussez-la bras tendus, colonne longue.','ckneel'],
+['Supine pedal press','Presse de la pédale allongé','w',1,'legs glutes','chair','','10 reps','10 répétitions',2,'Lying on the mat, feet on the pedal; press it down and resist on the way up.','Allongé sur le tapis, pieds sur la pédale ; poussez-la et freinez la remontée.','csup'],
+['Standing side leg pump','Pompage latéral debout','m',1,'glutes legs','chair','hip knee','10 each side','10 de chaque côté',2,'Stand sideways to the chair, one hand on the seat; press the pedal down with the outside leg.','Debout de côté, une main sur l’assise ; poussez la pédale avec la jambe extérieure.','cside'],
+['Chair lunge','Fente sur la chaise','m',2,'legs glutes','chair','knee','8 each leg','8 par jambe',2.5,'Front foot on the seat, back leg long; bend the front knee and keep the chest lifted.','Pied avant sur l’assise, jambe arrière longue ; pliez le genou avant en gardant la poitrine haute.','clunge'],
+['Kneeling cat with pedal','Chat à genoux avec la pédale','m',1,'back core mob','chair','knee wrist','8 reps','8 répétitions',2,'Kneeling, hands on the pedal; round the back as you press down, lengthen as it rises.','À genoux, mains sur la pédale ; arrondissez le dos en poussant, allongez-le quand elle remonte.','ccat'],
+['Supine pedal bridge','Pont avec la pédale','m',1,'glutes legs','chair','','10 reps','10 répétitions',2,'Feet on the pedal, peel up into a bridge and press the pedal down at the top.','Pieds sur la pédale, montez en pont et poussez la pédale en haut.','cbridge'],
+['Standing calf press','Pompage des mollets debout','m',1,'legs','chair','knee','15 each leg','15 par jambe',1.5,'Facing the chair, ball of one foot on the pedal; press with the ankle only, knee still.','Face à la chaise, avant-pied sur la pédale ; poussez avec la cheville seulement, genou immobile.','cpump'],
+['Chair seated twist','Torsion assise sur la chaise','m',1,'core back mob','chair','','4 each side','4 de chaque côté',2,'Seated on the chair, hands on the pedal; rotate and press, then return to centre.','Assis sur la chaise, mains sur la pédale ; tournez et poussez, puis revenez au centre.','cspine'],
+['Seated footwork on toes','Footwork sur les pointes','m',2,'legs','chair','knee','10 each position','10 par position',2.5,'On the toes in Pilates V, press the pedal down evenly and keep the pelvis still.','Sur les pointes en V Pilates, poussez la pédale de façon égale, bassin immobile.','cfoot'],
+['Chair forward fold','Flexion avant sur la chaise','c',1,'back mob legs','chair','lowback','5 breaths','5 respirations',1.5,'Seated, hands on the pedal; let it rise as you fold over the legs and breathe.','Assis, mains sur la pédale ; laissez-la remonter en vous penchant sur les jambes et respirez.','cspine'],
+['Kneeling pedal stretch','Étirement à genoux sur la pédale','c',1,'back mob arms','chair','knee','5 breaths','5 respirations',1.5,'Kneel facing the chair, hands on the pedal; sink the chest down and breathe into the back.','À genoux face à la chaise, mains sur la pédale ; laissez descendre la poitrine et respirez dans le dos.','ccat'],
+['Jackknife','Jackknife','m',4,'core back','','neck lowback','5 reps','5 répétitions',2,'Roll the legs over, then shoot them up to the ceiling and roll down one bone at a time.','Passez les jambes au-dessus de la tête, lancez-les vers le plafond, puis déroulez vertèbre par vertèbre.','jackknife'],
+['Swan dive','Swan dive (plongeon du cygne)','m',4,'back glutes','','lowback neck','6 rocks','6 balancés',1.5,'From a high swan, release the arms and rock forward and back on a long, lifted body.','Depuis le cygne haut, relâchez les bras et basculez d’avant en arrière, corps long et soulevé.','swandive'],
+['Teaser with arm circles','Teaser avec cercles de bras','m',4,'core arms','','lowback neck','3 reps + 3 circles','3 répétitions + 3 cercles',2,'Hold the full teaser and circle the arms overhead without the legs dropping.','Tenez le teaser complet et faites des cercles de bras sans que les jambes descendent.','teaser3'],
+['Star (side plank with leg lift)','L’étoile (planche latérale jambe levée)','m',4,'core glutes arms','','wrist shoulder','5 each side','5 de chaque côté',2.5,'Side plank on the hand, top arm up; lift the top leg and hold the line.','Planche latérale sur la main, bras du dessus levé ; levez la jambe du dessus et tenez la ligne.','star'],
+['Leg pull back','Leg pull back (planche inversée)','m',4,'glutes arms core','','wrist shoulder','5 each leg','5 par jambe',2,'Reverse plank with hips lifted; kick one leg high without the hips sinking.','Planche inversée hanches hautes ; lancez une jambe vers le haut sans que les hanches descendent.','legpullback'],
+['Hip twist with arms','Hip twist avec appui des bras','m',4,'core mob','','wrist shoulder lowback','4 each direction','4 dans chaque sens',2,'Leaning back on the hands, legs in a V; circle the legs as one unit.','En appui sur les mains derrière, jambes en V ; faites tourner les jambes d’un bloc.','hiptwist'],
+['Corkscrew advanced','Tire-bouchon avancé','m',4,'core','','lowback neck','3 each direction','3 dans chaque sens',2,'Lift the hips as the legs circle overhead, then lower through the spine.','Décollez les hanches pendant que les jambes tournent au-dessus, puis redescendez par la colonne.','corkscrew'],
+['Double-leg lowers','Descentes des deux jambes','m',4,'core','','lowback neck','8 reps','8 répétitions',2,'Head up, hands behind the head; lower straight legs slowly and lift on the exhale.','Tête relevée, mains derrière la tête ; descendez lentement les jambes tendues et remontez en expirant.','dll'],
+['Magic circle double-leg lowers','Descentes des jambes au cercle','m',4,'core legs','ring','lowback neck','8 reps','8 répétitions',2,'Ring between the ankles; squeeze as you lower and lift the legs.','Cercle entre les chevilles ; pressez en descendant et en remontant les jambes.','dll'],
+['Magic circle teaser','Teaser au cercle magique','m',4,'core arms','ring','lowback neck','5 reps','5 répétitions',2,'Ring in the hands, roll up to a full teaser and press the ring at the top.','Cercle en main, montez en teaser complet et pressez le cercle en haut.','teaser'],
+['Banded teaser row','Teaser avec rowing à l’élastique','m',4,'core back arms','band','lowback','6 reps','6 répétitions',2,'Band around the feet in a teaser balance; row the elbows back without losing the V.','Élastique autour des pieds en équilibre teaser ; tirez les coudes sans perdre le V.','teaser3'],
+['Ball double-leg lowers','Descentes des jambes avec ballon','m',4,'core','ball','lowback neck','8 reps','8 répétitions',2,'Ball between the ankles; lower and lift with the low back anchored.','Ballon entre les chevilles ; descendez et remontez, bas du dos ancré.','dll'],
+['Lunge with arm series','Fente avec série de bras','m',4,'legs glutes arms','weights','knee','8 each side','8 de chaque côté',3,'Hold a deep lunge and curl the weights, keeping the torso tall.','Tenez une fente profonde et fléchissez les haltères, buste droit.','wlunge'],
+['Roller plank knee tucks','Planche sur rouleau avec genoux poitrine','m',4,'core arms','roller','wrist shoulder','8 reps','8 répétitions',2,'Shins on the roller, hands under the shoulders; pull the knees in and push back out.','Tibias sur le rouleau, mains sous les épaules ; ramenez les genoux et repoussez.','rolltuck'],
+['Single-leg bridge on roller','Pont sur une jambe sur rouleau','m',4,'glutes legs core','roller','knee lowback','6 each leg','6 par jambe',2,'One foot on the roller, the other in the air; bridge without the roller moving.','Un pied sur le rouleau, l’autre en l’air ; montez en pont sans faire bouger le rouleau.','bridgemarch'],
+['Reformer teaser','Teaser au reformer','m',4,'core arms','reformer','lowback neck','5 reps','5 répétitions',2,'Straps in hands, roll up to a teaser against the springs and lower with control.','Sangles en main, montez en teaser contre les ressorts et redescendez avec contrôle.','rteaser'],
+['Long spine','Long spine','m',4,'core back mob','reformer','lowback neck','5 reps','5 répétitions',2.5,'Feet in straps, lift straight legs overhead and roll down with the legs long.','Pieds dans les sangles, montez les jambes tendues au-dessus et déroulez jambes longues.','rshort'],
+['Up stretch','Up stretch','m',4,'core arms','reformer','wrist shoulder lowback','6 reps','6 répétitions',2,'Hips high over the hands, press the carriage back into a plank and return.','Hanches hautes au-dessus des mains, poussez le chariot jusqu’en planche et revenez.','rlong'],
+['Front splits on the reformer','Grand écart avant au reformer','m',4,'legs glutes mob','reformer','knee hip','6 each side','6 de chaque côté',3,'Front foot on the platform, back foot on the carriage; slide into a long lunge with the hips square.','Pied avant sur la plateforme, pied arrière sur le chariot ; glissez en fente longue, hanches de face.','rlunge'],
+['Semi-circle','Semi-circle','m',4,'back glutes mob','reformer','lowback','5 each direction','5 dans chaque sens',2.5,'Shoulders on the rests, hips lifted; lower the pelvis and press the carriage out in a circle.','Épaules sur les appuis, hanches levées ; descendez le bassin et poussez le chariot en cercle.','rbridge'],
+['Chair tendon stretch','Tendon stretch à la chaise','m',4,'core arms legs','chair','wrist shoulder lowback','6 reps','6 répétitions',2,'Hands on the pedal, hips over the hands; press down and lift the hips high in a pike.','Mains sur la pédale, hanches au-dessus des mains ; poussez et montez les hanches en pike.','cpike'],
+['Chair swan on one arm','Cygne à un bras à la chaise','m',4,'back arms core','chair','lowback shoulder','4 each arm','4 par bras',2,'Prone on the seat, one hand on the pedal; press and lift without the torso twisting.','Sur le ventre sur l’assise, une main sur la pédale ; poussez et soulevez sans tourner le buste.','cswan'],
+['Going up front, arms overhead','Montée avant bras levés','m',4,'legs glutes core','chair','knee','5 each leg','5 par jambe',3,'Arms overhead, step up onto the seat without using the hands and lower the pedal slowly.','Bras levés, montez sur l’assise sans les mains et redescendez la pédale lentement.','cstep'],
+['Chair single-leg pump, arms overhead','Pompage d’une jambe bras levés','m',4,'legs glutes core','chair','knee hip','10 each leg','10 par jambe',2,'Stand tall with arms overhead and press the pedal without leaning or using the hands.','Debout bras levés, poussez la pédale sans vous pencher ni vous tenir.','cpump'],
+['Pilates squat','Squat Pilates','m',1,'legs glutes','','knee','10 reps','10 répétitions',2,'Feet hip-width, sit back as if onto a chair with a long spine, arms forward; press through the heels to stand.','Pieds largeur de hanches, asseyez-vous vers l’arrière, dos long, bras devant ; poussez dans les talons pour remonter.','msquat'],
+['Stationary lunge','Fente sur place','m',2,'legs glutes','','knee','8 each leg','8 par jambe',2.5,'One foot forward, lower the back knee toward the mat and rise, torso tall.','Un pied devant, descendez le genou arrière vers le tapis puis remontez, buste droit.','mlunge'],
+['Inner thigh lifts','Élévations de l’intérieur de cuisse','m',1,'legs','','hip','12 each side','12 de chaque côté',2,'Lying on your side, top knee bent in front; lift and lower the long bottom leg.','Allongé sur le côté, genou du dessus plié devant ; montez et descendez la jambe du dessous tendue.','sidelift']
+].map(([n,nf,p,l,m,e,a,d,df,t,c,cf,an],i)=>({i,n,nf,p,l,m:m.split(' '),e:e?e.split(' '):[],a:a?a.split(' '):[],d,df,t,c,cf,an}));
+
+const SUP={p:[20,8],t:180,a:[-3,-3],l:[0,0]},KB={f:[62,2],b:'u'},TT=[90,0],CURL={t:158,h:-25};
+const Q={p:[30,48],t:180,n:90,a:[-90,-90],l:[-90,-20],fo:0};
+const P={p:[25,28],t:154,n:90,a:[-90,-90],l:[-26,-26],fo:-60},FP={p:[29,14],t:166,n:90,a:[-90,180],l:[-13,-13],fo:-60};
+const SL={p:[20,8],t:180,n:null,a:[178,178],a2:[60,-60],l:[0,0],l2:[-3,-3]},CL={...SL,l:[0,-170],l2:[-3,-172]};
+const ST={p:[20,66],t:90,a:[-90,-90],l:[-90,-90]},SE={p:[20,8],t:92,a:[0,0],l:[0,0]};
+const CH={p:[40,16],t:190,n:90,a:[180,180],l:[202,0],fo:0},BR={...SUP,p:[24,30],t:203};
+const PR={...SUP,fo:-90,n:90};
+const T={
+breathe:{k:[{...SUP,l:KB},{...SUP,t:177,l:KB}],s:4},
+bridge:{k:[{...SUP,l:KB},{...BR,l:KB}],s:3.5},
+bridgemarch:{k:[{...BR,l:{f:[62,9],b:'u'}},{...BR,l:{f:[50,32],b:'u'},l2:{f:[62,9],b:'u'}}],s:2.2,pr:[['c',62,5,5]]},
+bridgelift:{k:[{...BR,l:[6,-82],l2:KB},{...BR,l:[70,70],l2:KB}],s:3},
+chest:{k:[{...SUP,l:KB},{...SUP,...CURL,a:[5,5],l:KB}],s:2.6},
+hundred:{k:[{...SUP,...CURL,a:[-2,-2],l:TT},{...SUP,...CURL,a:[9,9],l:TT}],s:.5},
+hundredprep:{k:[{...SUP,a:[-2,-2],l:TT},{...SUP,a:[9,9],l:TT}],s:.5},
+toetap:{k:[{...SUP,l:TT},{...SUP,l:[55,-62],l2:TT},{...SUP,l:TT},{...SUP,l:TT,l2:[55,-62]}],s:1.2},
+deadbug:{k:[{...SUP,a:[90,90],l:TT},{...SUP,a:[90,90],a2:[172,172],l:[22,22],l2:TT},{...SUP,a:[90,90],l:TT},{...SUP,a:[172,172],a2:[90,90],l:TT,l2:[22,22]}],s:1.4},
+armarcs:{k:[{...SUP,a:[90,90],l:KB},{...SUP,a:[172,172],l:KB}],s:2.6},
+kneesway:{k:[{...SUP,l:[50,-60]},{...SUP,l:[26,-32]}],s:2.6},
+legcircle:{k:[{...SUP,l:[92,92],l2:[0,0]},{...SUP,l:[80,80],l2:[0,0]},{...SUP,l:[68,68],l2:[0,0]},{...SUP,l:[80,80],l2:[0,0]}],s:1},
+corkscrew:{k:[{...SUP,l:[96,96]},{...SUP,l:[82,82]},{...SUP,l:[70,70]},{...SUP,l:[84,84]}],s:1.2},
+sls:{k:[{...SUP,...CURL,a:[40,-10],l:[125,15],l2:[30,30]},{...SUP,...CURL,a:[40,-10],l:[30,30],l2:[125,15]}],s:1.2},
+dls:{k:[{...SUP,...CURL,a:[50,0],l:[125,15]},{...SUP,...CURL,a:[172,172],l:[35,35]}],s:2.6},
+rollup:{k:[{...SUP,a:[176,176]},{...SUP,t:65,h:-30,a:[12,12]}],s:3.6},
+halfroll:{k:[{...SE,t:95,l:KB},{...SE,t:135,h:-15,l:KB}],s:2.6},
+rolling:{k:[{p:[20,12],t:110,h:-35,a:[20,-60],l:[70,-80]},{p:[14,12],r:55,t:110,h:-35,a:[20,-60],l:[70,-80]}],s:1.6},
+teaser:{k:[{...SUP,a:[176,176]},{...SE,t:118,h:-10,a:[42,42],l:[45,45]}],s:3.6},
+teaserprep:{k:[{...SUP,a:[176,176],l:[45,45],l2:KB},{...SE,t:118,h:-10,a:[42,42],l:[45,45],l2:KB}],s:3.6},
+rocker:{k:[{...SE,t:115,h:-10,a:[45,45],l:[50,50]},{...SE,p:[16,10],r:45,t:115,h:-10,a:[45,45],l:[50,50]}],s:2},
+spinestretch:{k:[SE,{...SE,t:40,h:-40,a:[-12,-12]}],s:3.6},
+saw:{k:[{...SE,t:90,a2:[180,180]},{...SE,t:45,h:-30,a:[-20,-20],a2:[145,150]}],s:2.8},
+twist:{k:[{...SE,t:90,a2:[180,180]},{...SE,t:90,a:[35,35],a2:[215,215]}],s:2.4},
+mermaid:{k:[{...SE,n:null,a:[-80,-95],a2:[95,100],l:[0,175]},{...SE,t:140,h:10,n:null,a:[-120,-100],a2:[150,175],l:[0,175]}],s:3.6},
+row:{k:[SE,{...SE,a:[-125,10]}],s:1.8},
+swan:{k:[{...PR,a:{f:[-36,2],b:'f'}},{...PR,t:152,h:-8,a:{f:[-36,2],b:'f'}}],s:3.2},
+swim:{k:[{...PR,p:[20,10],t:176,h:-6,a:[172,172],a2:[186,186],l:[6,6],l2:[-4,-4]},{...PR,p:[20,10],t:176,h:-6,a:[186,186],a2:[172,172],l:[-4,-4],l2:[6,6]}],s:.6},
+kick:{k:[{...PR,t:160,a:{f:[-34,2],b:'f'}},{...PR,t:160,a:{f:[-34,2],b:'f'},l:[0,150]},{...PR,t:160,a:{f:[-34,2],b:'f'}},{...PR,t:160,a:{f:[-34,2],b:'f'},l2:[0,150]}],s:.8},
+catcow:{k:[{...Q,h:-30,p:[30,46]},{...Q,h:35,p:[30,50]}],s:3.2},
+birddog:{k:[Q,{...Q,a:[180,180],a2:[-90,-90],l2:[2,2]}],s:2.6},
+plank:{k:[P,{...P,p:[25,30]}],s:2.6},
+fplank:{k:[FP,{...FP,p:[29,16]}],s:2.6},
+legpull:{k:[P,{...P,l:[-6,-6],l2:[-26,-26]}],s:2},
+pushup:{k:[{...P,a:{f:[-20,1],b:'f'}},{...P,p:[27,15],t:166,l:[-12,-12],a:{f:[-20,1],b:'f'}}],s:2},
+sideplank:{k:[{p:[28,6],t:157,n:null,a:[-90,180],a2:[90,90],l:[-4,-4]},{p:[29,14],t:166,n:null,a:[-90,180],a2:[90,90],l:[-13,-13]}],s:2.6},
+sidelift:{k:[SL,{...SL,l:[35,35]}],s:2},
+sidekick:{k:[{...SL,l:[8,8]},{...SL,l:[30,26]},{...SL,l:[8,8]},{...SL,l:[30,26]}],s:.8},
+clam:{k:[CL,{...CL,l:[40,-131]}],s:2},
+heelraise:{k:[ST,{...ST,p:[20,73],fo:40}],s:2},
+rolldown:{k:[ST,{...ST,p:[22,64],t:-65,h:-20,l:[-95,-88]}],s:4.4},
+curl:{k:[ST,{...ST,a:[-90,75]}],s:1.6},
+armopen:{k:[{...ST,n:null,a:[-30,-150],a2:[-150,-30]},{...ST,n:null,a:[0,0],a2:[180,180]}],s:2},
+squat:{k:[{...ST,p:[20,65],l:{f:[22,0],b:'f'}},{...ST,p:[2,38],t:95,a:[0,0],l:{f:[22,0],b:'f'}}],s:2.6,pr:[['l',-9,0,-9,120]]},
+footwork:{k:[{...SUP,l:{f:[70,14],b:'u'}},{...SUP,p:[2,8],l:{f:[70,14],b:'u'}}],s:2,rf:{fb:72,fh:14}},
+frog:{k:[{...SUP,l:[110,-40]},{...SUP,l:[40,40]}],s:2.6},
+elephant:{k:[{p:[30,66],t:-140,n:90,a:{f:[-26,14],b:'f'},l:[-80,-80],fo:0},{p:[38,64],t:-142,n:90,a:{f:[-26,14],b:'f'},l:[-68,-68],fo:0}],s:2.2,rf:{fb:-28,fh:14,an:'f',cs:[-14,26]}},
+kneestretch:{k:[{...Q,p:[28,46],h:20,a:{f:[-24,30],b:'f'}},{...Q,p:[36,44],t:182,h:20,a:{f:[-24,30],b:'f'},l:[-70,-10]}],s:1.2,rf:{fb:-26,fh:30,cs:[-10,42]}},
+child:{k:[CH,{...CH,p:[40,18],t:187}],s:3.6},
+fig4:{k:[{...SUP,a:[60,30],l:[110,10],l2:[55,-55]},{...SUP,a:[70,40],l:[120,20],l2:[90,-20]}],s:3.2},
+hamstring:{k:[{...SUP,a:[55,65],l:[65,65],l2:[0,0]},{...SUP,a:[70,80],l:[92,92],l2:[0,0]}],s:3.6},
+kneehug:{k:[{...SUP,a:[60,0],l:[118,-10]},{...SUP,a:[65,5],l:[130,-18]}],s:2.6},
+thoracic:{k:[{...SUP,p:[20,10],t:168,l:KB,a:[150,60]},{...SUP,p:[20,10],t:180,h:8,l:KB,a:[150,60]}],s:3.6,pr:[['c',-14,6,6]]}
+};
+const D=d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)],add=(p,l,d)=>{const v=D(d);return[p[0]+l*v[0],p[1]+l*v[1]]};
+function limb(o,s,L1,L2,r){
+  if(Array.isArray(s)){const j=add(o,L1,s[0]+r);return[j,add(j,L2,s[1]+r),s[1]+r]}
+  const dx=s.f[0]-o[0],dy=s.f[1]-o[1],d=Math.min(Math.max(Math.hypot(dx,dy),Math.abs(L1-L2)+.01),L1+L2-.01);
+  const b=Math.atan2(dy,dx)*180/Math.PI,a=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d))*180/Math.PI;
+  const c=[b+a,b-a].map(t=>add(o,L1,t)),i={u:1,d:-1,f:0,k:0}[s.b],j=s.b==='f'?(c[0][0]>c[1][0]?c[0]:c[1]):s.b==='k'?(c[0][0]<c[1][0]?c[0]:c[1]):((c[0][1]-c[1][1])*i>0?c[0]:c[1]);
+  const e=add(o,d,b);return[j,e,Math.atan2(e[1]-j[1],e[0]-j[0])*180/Math.PI]}
+function fig(q){
+  const r=q.r||0,h=q.h||0,n=q.n===undefined?-90:q.n,fo=q.fo===undefined?90:q.fo,Pp=q.p,S=add(Pp,50,q.t+r),hd=q.t+r+h,H=add(S,13,hd);
+  const arm=s=>limb(S,s,24,22,r),leg=s=>{const[k,a,an]=limb(Pp,s,34,32,r);return[k,a,add(a,9,an+fo)]};
+  return{P:Pp,S,H,E:n===null?null:add(H,4.5,hd+n),a1:arm(q.a),a2:arm(q.a2||q.a),l1:leg(q.l),l2:leg(q.l2||q.l)}}
+const lp=(x,y,u)=>typeof x==='number'?x+(y-x)*u:Array.isArray(x)?x.map((v,i)=>lp(v,y[i],u)):x&&x.f?{f:lp(x.f,y.f,u),b:x.b}:x;
+function pose(A,B,u){const o={};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[k]!==undefined?A[k]:B[k],b=B[k]!==undefined?B[k]:A[k];o[k]=(k==='a2'||k==='l2')&&(A[k]===undefined||B[k]===undefined)?lp(A[k]||A[k[0]],B[k]||B[k[0]],u):lp(a,b,u)}return o}
+function at(tp,sec){const K=T[tp].k,s=T[tp].s,N=K.length,f=sec/s,i=Math.floor(f)%N,u=(1-Math.cos(Math.PI*(f%1)))/2;return pose(K[i],K[(i+1)%N],u)}
+const RS={...SUP,a:[-3,-3]},RSE={p:[20,8],t:92,a:[0,0],l:[0,0]},bar=(x,y)=>({f:[x,y],b:'u'});
+Object.assign(T,{
+rhundred:{k:T.hundred.k,s:.5,rf:{st:'a',pl:-88,plh:26}},
+rbridge:{k:[{...SUP,l:bar(64,14)},{...BR,p:[24,32],l:bar(64,14)}],s:3,rf:{fb:66,fh:12}},
+rrow:{k:[{p:[20,8],t:88,n:90,a:[180,180],l:[180,180]},{p:[20,8],t:88,n:90,a:[-55,170],l:[180,180]}],s:2,rf:{st:'a',pl:-66,plh:22,cs:[-30,30]}},
+rfrog:{k:[{...RS,l:[110,-40]},{...RS,l:[40,40]}],s:2.6,rf:{st:'l',pl:-88,plh:30}},
+prance:{k:[{...RS,l:{f:[68,17],b:'u'},l2:{f:[66,9],b:'u'}},{...RS,l:{f:[66,9],b:'u'},l2:{f:[68,17],b:'u'}}],s:.7,rf:{fb:70,fh:14}},
+rarms:{k:[{...RS,a:[90,90],l:TT},{...RS,a:[-3,-3],l:TT}],s:2,rf:{st:'a',pl:-88,plh:26}},
+rcoord:{k:[{...RS,...CURL,l:[125,15]},{...RS,...CURL,l:[30,30]}],s:2,rf:{st:'a',pl:-88,plh:26}},
+rshort:{k:[{...RS,l:[45,45]},{...RS,p:[16,24],t:200,l:[150,150]}],s:3.2,rf:{st:'l',pl:-88,plh:30}},
+rlong:{k:[{...P,a:{f:[-22,26],b:'f'}},{...P,p:[37,26],t:150,l:[-22,-22],a:{f:[-22,26],b:'f'}}],s:2.4,rf:{fb:-22,fh:26,an:'f',cs:[-70,8]}},
+rstomach:{k:[{p:[20,8],t:100,h:-40,a:[-40,-80],l:{f:[70,22],b:'u'}},{p:[2,8],t:100,h:-40,a:[-40,-80],l:{f:[70,22],b:'u'}}],s:1.6,rf:{fb:72,fh:22,cs:[-30,30]}},
+rsplits:{k:[{p:[20,65],t:90,n:null,a:[0,0],a2:[180,180],l:[-100,-100],l2:[-80,-80]},{p:[20,58],t:90,n:null,a:[0,0],a2:[180,180],l:[-118,-118],l2:[-62,-62]}],s:2.4,rf:{an:'f',cs:[-16,16]}},
+rlunge:{k:[{p:[30,60],t:80,a:{f:[60,28],b:'d'},l:{f:[52,0],b:'f'},l2:{f:[8,0],b:'f'}},{p:[24,44],t:78,a:{f:[60,28],b:'d'},l:{f:[52,0],b:'f'},l2:{f:[-16,0],b:'f'}}],s:2.6,rf:{fb:62,fh:26,an:'f2',cs:[-16,12]}},
+rkneel:{k:[{p:[20,34],t:90,n:90,a:[-120,-120],l:[-90,0],fo:0},{p:[20,34],t:90,n:90,a:[-65,-65],l:[-90,0],fo:0}],s:2.2,rf:{st:'a',pl:-70,plh:30,cs:[-14,44]}},
+rseat:{k:[{...RSE,a:[160,170],l:[0,175]},{...RSE,a:[10,0],l:[0,175]}],s:2.4,rf:{st:'a',pl:-60,plh:26,cs:[-30,34]}},
+rpull:{k:[{p:[20,22],t:180,n:90,a:[-160,-160],l:[-5,-5],fo:-90},{p:[20,22],t:168,h:-8,n:90,a:[-5,-5],l:[-5,-5],fo:-90}],s:2.2,rf:{st:'a',pl:-88,plh:26,cs:[-40,40]},pr:[['r',-34,0,30,14]]},
+rcircles:{k:[{...RS,l:[70,70]},{...RS,l:[50,50]},{...RS,l:[30,30]},{...RS,l:[50,50]}],s:.9,rf:{st:'l',pl:-88,plh:30}},
+rsingle:{k:[{...RS,l:bar(70,14),l2:TT},{...RS,p:[2,8],l:bar(70,14),l2:TT}],s:2,rf:{fb:72,fh:14}},
+rside:{k:[{...SL,l:bar(70,16),l2:bar(70,12)},{...SL,p:[2,8],l:bar(70,16),l2:bar(70,12)}],s:2,rf:{fb:72,fh:14}},
+rbox:{k:[{p:[20,22],t:92,a:[0,0],l:{f:[70,4],b:'u'}},{p:[20,22],t:140,h:-25,a:[10,10],l:{f:[70,4],b:'u'}}],s:2.6,rf:{cs:[-20,40]},pr:[['r',-6,0,40,14]]},
+rmermaid:{k:T.mermaid.k,s:3.6,rf:{fb:76,fh:22,cs:[-30,30]}},
+rham:{k:[{p:[20,66],t:10,a:{f:[70,22],b:'d'},l:[-90,-90]},{p:[20,66],t:-35,h:-20,a:{f:[70,22],b:'d'},l:[-90,-90]}],s:3.2,rf:{fb:72,fh:22,cs:[-20,20]}},
+rstrap:{k:[{...RS,l:[70,70],l2:[0,0]},{...RS,l:[100,100],l2:[0,0]}],s:3.2,rf:{st:'l1',pl:-88,plh:30}},
+rhip:{k:[{p:[30,34],t:90,a:[-90,-90],l:{f:[62,0],b:'f'},l2:[-100,180]},{p:[22,30],t:92,a:[-90,-90],l:{f:[62,0],b:'f'},l2:[-120,180]}],s:3.2,rf:{fb:72,fh:24,cs:[-45,2]}}
+});
+const CB=[-50,-6],CH8=46;
+Object.assign(T,{
+cfoot:{k:[{p:[0,54],t:92,a:[-100,-85],l:{f:[40,26],b:'u'}},{p:[0,54],t:92,a:[-100,-85],l:{f:[42,10],b:'u'}}],s:2,ch:{b:[-30,18],hx:12,pd:'l'}},
+cspine:{k:[{p:[0,54],t:92,a:{f:[38,30],b:'u'},l:{f:[36,0],b:'u'}},{p:[0,54],t:35,h:-30,a:{f:[42,10],b:'u'},l:{f:[36,0],b:'u'}}],s:3.4,ch:{b:[-30,18],hx:12,pd:'a'}},
+cpump:{k:[{p:[30,66],t:92,n:90,fo:-90,a:[-120,-120],l:{f:[4,28],b:'k'},l2:[-90,-90]},{p:[30,66],t:92,n:90,fo:-90,a:[-120,-120],l:{f:[2,8],b:'k'},l2:[-90,-90]}],s:1.8,ch:{b:CB,hx:-10,pd:'l'}},
+cstep:{k:[{p:[30,66],t:95,n:90,fo:-90,a:[-100,-80],l:{f:[-14,46],b:'k'},l2:{f:[2,8],b:'k'}},{p:[-4,108],t:92,n:90,fo:-90,a:[-90,-90],l:{f:[-14,46],b:'k'},l2:{f:[4,28],b:'k'}}],s:3,ch:{b:CB,hx:-10,pd:'l2'}},
+ctri:{k:[{p:[30,8],t:92,a:{f:[4,28],b:'u'},l:[0,0]},{p:[30,8],t:100,a:{f:[4,12],b:'u'},l:[0,0]}],s:2,ch:{b:CB,hx:-10,pd:'a'}},
+cswan:{k:[{p:[40,52],t:192,n:90,a:{f:[-20,26],b:'u'},l:[0,0],fo:-90},{p:[40,52],t:168,h:-10,n:90,a:{f:[-18,10],b:'u'},l:[0,0],fo:-90}],s:3,ch:{b:[0,50],hx:30,pd:'a'}},
+cpike:{k:[{p:[55,66],t:210,n:90,a:{f:[20,28],b:'u'},l:[-80,-85],fo:-90},{p:[45,80],t:245,n:90,a:{f:[22,8],b:'u'},l:[-75,-75],fo:-90}],s:3,ch:{b:CB,hx:-10,pd:'a'}},
+csingle:{k:[{p:[0,54],t:92,a:[-100,-85],l:{f:[40,26],b:'u'},l2:[20,20]},{p:[0,54],t:92,a:[-100,-85],l:{f:[42,10],b:'u'},l2:[20,20]}],s:2,ch:{b:[-30,18],hx:12,pd:'l'}},
+cmermaid:{k:[{p:[20,52],t:92,n:null,a:{f:[-18,30],b:'u'},a2:[95,100],l:[-60,-90],l2:[-120,-90]},{p:[20,52],t:135,n:null,a:{f:[-22,10],b:'u'},a2:[150,170],l:[-60,-90],l2:[-120,-90]}],s:3.4,ch:{b:[-6,46],hx:10,pd:'a'}},
+cham:{k:[{p:[50,66],t:92,n:90,fo:-90,a:[-100,-100],l:{f:[-14,46],b:'u'},l2:[-90,-90]},{p:[50,66],t:140,h:-15,n:90,fo:-90,a:[-150,-160],l:{f:[-14,46],b:'u'},l2:[-90,-90]}],s:3.4,ch:{b:CB,hx:-10,tp:[14,24]}}
+});
+Object.assign(T,{
+ckneel:{k:[{p:[28,34],t:112,n:90,fo:0,a:{f:[6,34],b:'f'},l:[-90,0]},{p:[28,34],t:128,n:90,fo:0,a:{f:[4,14],b:'f'},l:[-90,0]}],s:2,ch:{b:CB,hx:-10,pd:'a'}},
+ccat:{k:[{p:[28,34],t:112,h:-25,n:90,fo:0,a:{f:[6,34],b:'f'},l:[-90,0]},{p:[28,36],t:128,h:35,n:90,fo:0,a:{f:[4,14],b:'f'},l:[-90,0]}],s:3,ch:{b:CB,hx:-10,pd:'a'}},
+csup:{k:[{...SUP,l:{f:[58,30],b:'u'}},{...SUP,l:{f:[60,12],b:'u'}}],s:2,ch:{b:[70,114],hx:96,pd:'l'}},
+cbridge:{k:[{...SUP,l:{f:[58,22],b:'u'}},{...BR,p:[24,30],l:{f:[60,10],b:'u'}}],s:3,ch:{b:[70,114],hx:96,pd:'l'}},
+cside:{k:[{p:[30,66],t:90,n:null,a:{f:[-14,47],b:'u'},a2:[-60,-90],l:{f:[4,28],b:'u'},l2:[-90,-90]},{p:[30,66],t:90,n:null,a:{f:[-14,47],b:'u'},a2:[-60,-90],l:{f:[2,8],b:'u'},l2:[-90,-90]}],s:1.8,ch:{b:CB,hx:-10,pd:'l'}},
+clunge:{k:[{p:[30,62],t:95,n:90,fo:-90,a:[-110,-110],l:{f:[-14,46],b:'k'},l2:{f:[55,0],b:'k'}},{p:[20,54],t:98,n:90,fo:-90,a:[-110,-110],l:{f:[-14,46],b:'k'},l2:{f:[55,0],b:'k'}}],s:3,ch:{b:CB,hx:-10,tp:[14,24]}}
+});
+
+Object.assign(T,{
+jackknife:{k:[{...SUP,l:[90,90]},{...SUP,p:[-8,44],t:-115,l:[190,190]},{...SUP,p:[-20,58],t:-100,l:[85,85]},{...SUP,p:[-8,44],t:-115,l:[190,190]}],s:1.6},
+swandive:{k:[{...PR,p:[20,10],t:150,h:-10,a:[150,150],l:[8,8]},{...PR,p:[20,10],r:25,t:150,h:-10,a:[150,150],l:[8,8]}],s:1.1},
+teaser3:{k:[{...SE,t:118,h:-10,a:[42,42],l:[45,45]},{...SE,t:118,h:-10,a:[100,100],l:[45,45]},{...SE,t:118,h:-10,a:[160,160],l:[45,45]},{...SE,t:118,h:-10,a:[100,100],l:[45,45]}],s:1.2},
+star:{k:[{p:[29,20],t:158,n:null,a:[-90,-90],a2:[90,90],l:[-14,-14]},{p:[29,22],t:158,n:null,a:[-90,-90],a2:[90,90],l:[25,25],l2:[-14,-14]}],s:2.4},
+legpullback:{k:[{p:[22,32],t:162,a:[-90,-90],l:[-25,-25]},{p:[22,32],t:162,a:[-90,-90],l:[45,45],l2:[-25,-25]}],s:1.6},
+hiptwist:{k:[{p:[20,8],t:130,a:[-110,-100],l:[50,50]},{p:[20,8],t:130,a:[-110,-100],l:[28,28]},{p:[20,8],t:130,a:[-110,-100],l:[60,60]}],s:1.1},
+dll:{k:[{...SUP,...CURL,a:[130,-40],l:[90,90]},{...SUP,...CURL,a:[130,-40],l:[25,25]}],s:2.6},
+wlunge:{k:[{p:[16,64],t:90,a:[-90,-90],l:{f:[52,0],b:'f'},l2:{f:[-22,0],b:'f'}},{p:[16,46],t:90,a:[-90,75],l:{f:[52,0],b:'f'},l2:{f:[-22,0],b:'f'}}],s:2.4},
+rolltuck:{k:[{...P,l:[-26,-26]},{...P,p:[22,40],t:167,l:[-60,5]}],s:1.8,pr:[['c',72,5,5]]},
+rteaser:{k:T.teaser.k,s:3.6,rf:{st:'a',pl:-88,plh:26}}
+});
+
+Object.assign(T,{
+msquat:{k:[{...ST,p:[20,65],l:{f:[22,0],b:'f'}},{...ST,p:[6,44],t:62,h:20,a:[5,5],l:{f:[22,0],b:'f'}}],s:2.4},
+mlunge:{k:[{p:[16,64],t:90,a:[-90,-90],l:{f:[52,0],b:'f'},l2:{f:[-22,0],b:'f'}},{p:[16,44],t:90,a:[-90,-90],l:{f:[52,0],b:'f'},l2:{f:[-22,0],b:'f'}}],s:2.4}
+});
+const ptip=(g,c)=>c.pd==='l'?g.l1[1]:c.pd==='l2'?g.l2[1]:c.pd==='a'?g.a1[1]:c.tp;
+
+const RF=rf=>({cs:[-62,10],an:'p',...rf});
+const anc=(g,a)=>a==='f'?g.l1[1][0]:a==='f2'?g.l2[1][0]:g.P[0];
+function pts(g){return[g.P,g.S,[g.H[0]-8,g.H[1]-8],[g.H[0]+8,g.H[1]+8],...g.a1,...g.a2,...g.l1,...g.l2].filter(p=>typeof p!=='number')}
+function bounds(tp){
+  if(T[tp].bb)return T[tp].bb;
+  let x0=1e9,x1=-1e9,y1=-1e9;const K=T[tp].k,rf=T[tp].rf&&RF(T[tp].rf),ex=x=>{x0=Math.min(x0,x);x1=Math.max(x1,x)};
+  for(let i=0;i<K.length;i++)for(const u of[0,.5]){const g=fig(pose(K[i],K[(i+1)%K.length],u));pts(g).forEach(p=>{ex(p[0]);y1=Math.max(y1,p[1])});if(rf){const c=anc(g,rf.an);ex(c+rf.cs[0]);ex(c+rf.cs[1])}}
+  for(const p of T[tp].pr||[])if(p[0]!=='c'){ex(p[1]);ex(p[3])}
+  const ch=T[tp].ch;if(ch){ex(ch.b[0]);ex(ch.b[1]);y1=Math.max(y1,CH8);if(ch.tp)ex(ch.tp[0])}
+  if(rf){if(rf.fb!==undefined){ex(rf.fb-4);ex(rf.fb+4)}if(rf.pl!==undefined){ex(rf.pl-4);y1=Math.max(y1,rf.plh)}}
+  return T[tp].bb=[x0-10,x1+10,rf?-26:-4,y1+8]}
+// a drawing as primitives: [kind, style, ...coords]; kinds l=line, r=rect, c=circle
+function scene(tp,q,ghost){
+  const g=fig(q),[x0,x1]=bounds(tp),rf=T[tp].rf&&RF(T[tp].rf),o=[];
+  if(rf&&!ghost){const a=x0+6,b=x1-6;o.push(['l','fl',x0,-22,x1,-22],['l','fr',a+6,-22,a+6,-8],['l','fr',b-6,-22,b-6,-8],['r','fr',a,-10,b,-5]);
+    if(rf.pl!==undefined)o.push(['l','post',rf.pl,-6,rf.pl,rf.plh]);
+    if(rf.fb!==undefined)o.push(['l','post',rf.fb,-6,rf.fb,rf.fh]);
+    const c=anc(g,rf.an);o.push(['r','ca',c+rf.cs[0],-5,c+rf.cs[1],0])}
+  else if(!ghost)o.push(['l','fl',x0,0,x1,0]);
+  const ch=T[tp].ch;if(ch&&!ghost){const t=ptip(g,ch);o.push(['r','ca',ch.b[0],0,ch.b[1],CH8],['l','post',ch.hx,8,t[0],t[1]])}
+  if(!ghost)for(const p of T[tp].pr||[])o.push(p[0]==='c'?['c','pr',p[1],p[2],p[3]]:p[0]==='r'?['r','pr',p[1],p[2],p[3],p[4]]:['l','pr',p[1],p[2],p[3],p[4]]);
+  if(rf&&rf.st&&!ghost){const tg=rf.st==='a'?[g.a1[1],g.a2[1]]:rf.st==='l'?[g.l1[1],g.l2[1]]:[g.l1[1]];tg.forEach(t=>o.push(['l','st',rf.pl,rf.plh,t[0],t[1]]))}
+  for(const[c,a,b]of segs(g))o.push(['l',ghost?'gh':c,a[0],a[1],b[0],b[1]]);
+  o.push(['c',ghost?'ghh':'hd',g.H[0],g.H[1],8]);
+  if(g.E&&!ghost)o.push(['c','eye',g.E[0],g.E[1],1.8]);
+  return o}
+
+function oldbounds(tp){let x0=1e9,x1=-1e9,y0=0,y1=-1e9;const K=T[tp].k;for(let i=0;i<K.length;i++)for(const u of[0,.5]){const g=fig(pose(K[i],K[(i+1)%K.length],u));[g.P,g.S,[g.H[0]-8,g.H[1]-8],[g.H[0]+8,g.H[1]+8],...g.a1,...g.a2,...g.l1,...g.l2].forEach(p=>{if(typeof p==='number')return;x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])})}
+  for(const p of T[tp].pr||[])if(p[0]==='l'){x0=Math.min(x0,p[1]);x1=Math.max(x1,p[3])}
+  return[x0-10,x1+10,y0-4,y1+8]}
+const segs=g=>[['f',g.a2[0],g.S],['f',g.a2[1],g.a2[0]],['f',g.l2[0],g.P],['f',g.l2[1],g.l2[0]],['f',g.l2[2],g.l2[1]],['n',g.S,g.P],['n',g.l1[0],g.P],['n',g.l1[1],g.l1[0]],['n',g.l1[2],g.l1[1]],['n',g.a1[0],g.S],['n',g.a1[1],g.a1[0]]];
+
+const LV=[[1,'Beginner','Débutant'],[2,'Beginner–intermediate','Débutant–intermédiaire'],[3,'Intermediate','Intermédiaire'],[4,'Advanced','Avancé']];
+const DUR=[15,20,30,45,60];
+const MUS=[['core','Core','Centre (abdos)'],['glutes','Glutes','Fessiers'],['legs','Legs','Jambes'],['back','Back','Dos'],['arms','Arms & shoulders','Bras et épaules'],['mob','Mobility','Mobilité']];
+const INJ=[['lowback','Lower back','Bas du dos'],['neck','Neck','Cou'],['shoulder','Shoulder','Épaule'],['wrist','Wrist','Poignet'],['knee','Knee','Genou'],['hip','Hip','Hanche']];
+const EQ=[['ring','Magic circle','Cercle magique'],['band','Resistance band','Élastique'],['ball','Small ball','Petit ballon'],['weights','Light dumbbells','Haltères légers'],['roller','Foam roller','Rouleau en mousse'],['reformer','Reformer','Reformer'],['chair','Pilates chair','Chaise Pilates']];
+const ADV={
+lowback:['Keep the head down in abdominal work, bend the knees in roll-backs, and favour neutral spine over deep flexion.','Gardez la tête posée pendant les abdos, pliez les genoux dans les enroulés et privilégiez la colonne neutre à la flexion profonde.'],
+neck:['Rest the head on the mat or support it in your hands during abdominal work.','Laissez la tête au sol ou soutenez-la dans vos mains pendant les abdos.'],
+shoulder:['Keep the arms below shoulder height and use the forearm rather than straight-arm weight bearing.','Gardez les bras sous la hauteur des épaules et prenez appui sur l’avant-bras plutôt que bras tendus.'],
+wrist:['Use the forearms or fists instead of flat palms when on all fours.','À quatre pattes, appuyez-vous sur les avant-bras ou les poings plutôt que sur les paumes.'],
+knee:['Put a folded towel under kneeling work and avoid deep knee bends.','Placez une serviette pliée sous les genoux et évitez les flexions profondes.'],
+hip:['Keep leg circles and side-lying work small, and stop before any pinching at the front of the hip.','Faites de petits cercles et de petits mouvements sur le côté, et arrêtez-vous avant tout pincement à l’avant de la hanche.']};
+const UI={
+en:{h1:'Pilates session builder',sub:'Set your parameters and get a timed class: warm-up, main block and cool-down.',lvl:'Difficulty',dur:'Duration',mus:'Muscles to train',musH:'Pick none for a balanced full-body class.',inj:'Injuries to avoid for everyone',injH:'Exercises that load these areas are left out of the class.',stu:'Your students’ injuries',stuH:'Usually one or two students. The class stays the same. Each exercise that doesn’t suit them gets an alternative to do instead.',alt:l=>`Instead, for ${l}:`,noalt:l=>`No safe alternative for ${l} with this equipment: let them rest.`,alts:n=>`${n} alternative${n>1?'s':''} for your students`,gap:(h,n,f)=>`There are only enough ${f} exercises for ${h} of the ${n} minutes of the main block. Add another muscle group to complete the class:`,add:(m,t)=>`+ ${m} (up to ${t} min)`,shorter:d=>`Or make it a ${d}-min class`,eq:'Equipment you have',eqH:'A mat is always assumed. With the reformer or the chair, most of the class is done on it.',shuffle:'New variation',pdf:'Download PDF',copy:'Copy as text',fine:'General guidance, not medical advice. With a current or recent injury, check with a physiotherapist before starting, and stop any exercise that causes pain.',how:'How to do it',
+ ph:{w:'Warm-up',m:'Main block',c:'Cool-down'},full:'full-body',title:(d,f)=>`${d}-minute ${f} class`,ex:'exercises',about:'about',mat:'Mat only',matp:'Mat + ',bi:'Beg–int',int:'Intermediate',adv:'Advanced',removed:m=>`${m} removed`,hovm:'Minutes per muscle group',split:'Share of the main block per muscle group',total:t=>`Total: ${t} %`+(t===100?'':' (must be 100 %)'),chg:'Change',swapped:'Exercise changed',rebuilt:'Main block rebuilt',pickone:'Pick a replacement that works the same muscles:',noswap:'No other exercise fits these muscles with your settings.',choose:'Choose',permus:'Minutes per muscle',
+ short:(a,d)=>`Only about ${a} of ${d} minutes could be filled with these settings. Add equipment or repeat the main block for a second set.`,
+ prot:'Tips for injured students: ',left:c=>`${c} exercise${c===1?' was':'s were'} left out. While you work:`,copied:'Copied',blocked:'Copy was blocked by the browser',saved:'PDF saved',cancel:'Download cancelled',fail:'The PDF could not be saved here',notes:'Injury notes',fig:'Start (light) and end (dark) position'},
+fr:{h1:'Créateur de séance Pilates',sub:'Choisissez vos paramètres et obtenez une séance chronométrée : échauffement, bloc principal et retour au calme.',lvl:'Niveau',dur:'Durée',mus:'Muscles à travailler',musH:'Ne choisissez rien pour une séance complète et équilibrée.',inj:'Blessures à éviter pour tout le groupe',injH:'Les exercices qui sollicitent ces zones sont retirés de la séance.',stu:'Blessures de vos élèves',stuH:'En général un ou deux élèves. La séance reste la même. Chaque exercice qui ne leur convient pas reçoit une variante à faire à la place.',alt:l=>`À la place, pour ${l} :`,noalt:l=>`Pas de variante sûre pour ${l} avec ce matériel : laissez-les récupérer.`,alts:n=>`${n} variante${n>1?'s':''} pour vos élèves`,gap:(h,n,f)=>`Il n’y a assez d’exercices « ${f} » que pour ${h} des ${n} minutes du bloc principal. Ajoutez un autre groupe musculaire pour compléter la séance :`,add:(m,t)=>`+ ${m} (jusqu’à ${t} min)`,shorter:d=>`Ou passer à une séance de ${d} min`,eq:'Matériel disponible',eqH:'Un tapis est toujours prévu. Avec le reformer ou la chaise, la plupart de la séance se fait dessus.',shuffle:'Nouvelle variante',pdf:'Télécharger le PDF',copy:'Copier le texte',fine:'Conseils généraux, pas un avis médical. En cas de blessure actuelle ou récente, demandez l’avis d’un kinésithérapeute avant de commencer, et arrêtez tout exercice douloureux.',how:'Comment faire',
+ ph:{w:'Échauffement',m:'Bloc principal',c:'Retour au calme'},full:'corps complet',title:(d,f)=>`Séance de ${d} minutes · ${f}`,ex:'exercices',about:'environ',mat:'Tapis seul',matp:'Tapis + ',bi:'Déb.–int.',int:'Intermédiaire',adv:'Avancé',removed:m=>`${m} retiré`,hovm:'Minutes par groupe musculaire',split:'Répartition du bloc principal par groupe musculaire',total:t=>`Total : ${t} %`+(t===100?'':' (doit faire 100 %)'),chg:'Changer',swapped:'Exercice remplacé',rebuilt:'Bloc principal recomposé',pickone:'Choisissez un exercice de remplacement pour les mêmes muscles :',noswap:'Aucun autre exercice ne correspond à ces muscles avec vos réglages.',choose:'Choisir',permus:'Minutes par muscle',
+ short:(a,d)=>`Seulement environ ${a} des ${d} minutes ont pu être remplies avec ces réglages. Ajoutez du matériel ou refaites le bloc principal une seconde fois.`,
+ prot:'Conseils pour les élèves blessés : ',left:c=>`${c} exercice${c>1?'s ont été retirés':' a été retiré'}. Pendant la séance :`,copied:'Copié',blocked:'Le navigateur a bloqué la copie',saved:'PDF enregistré',cancel:'Téléchargement annulé',fail:'Le PDF n’a pas pu être enregistré ici',notes:'Conseils blessures',fig:'Position de départ (clair) et d’arrivée (foncé)'}};
+
+const S={lvl:2,dur:30,mus:[],inj:[],stu:[],eq:[],seed:1,lang:'fr'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pilates-builder')||'{}'))}catch(e){}
+if(!S.langSet)S.lang='fr';
+S.inj=[];
+const $=id=>document.getElementById(id),U=()=>UI[S.lang],li=S.lang==='fr'?2:1;
+const lab=row=>row[S.lang==='fr'?2:1],N=x=>S.lang==='fr'?x.nf:x.n,Dz=x=>S.lang==='fr'?x.df:x.d,C=x=>S.lang==='fr'?x.cf:x.c;
+const find=(arr,v)=>lab(arr.find(r=>r[0]==v));
+const opt=(id,type,name,items,sel)=>{$(id).innerHTML=items.map(r=>`<label><input type="${type}" name="${name}" id="${name}-${r[0]}" value="${r[0]}" ${sel(r[0])?'checked':''}><span>${typeof r[1]==='string'?lab(r):r[1]}</span></label>`).join('')};
+function controls(){
+  opt('o-lvl','radio','lvl',LV,v=>v==S.lvl);
+  opt('o-dur','radio','dur',DUR.map(d=>[d,d+' min',d+' min']),v=>v==S.dur);
+  opt('o-mus','checkbox','mus',MUS,v=>S.mus.includes(v));
+  opt('o-stu','checkbox','stu',INJ,v=>S.stu.includes(v));
+  opt('o-eq','checkbox','eq',EQ,v=>S.eq.includes(v));
+  pctUI();
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=U()[e.dataset.t]);
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang))}
+
+const even=ms=>{const n=ms.length,b=Math.floor(100/n/5)*5,o={};ms.forEach((m,i)=>o[m]=b);o[ms[0]]+=100-b*n;return o};
+const pctSum=()=>S.mus.reduce((a,m)=>a+(+S.pct[m]||0),0);
+function pctUI(){
+  if(!S.pct||S.mus.some(m=>S.pct[m]===undefined)||Object.keys(S.pct).length!==S.mus.length)S.pct=S.mus.length?even(S.mus):{};
+  $('pct').innerHTML=S.mus.length<2?'':`<b>${U().split}</b>${S.mus.map(m=>`<label for="pct-${m}"><span>${find(MUS,m)}</span><input type="number" inputmode="numeric" id="pct-${m}" data-m="${m}" min="0" max="100" step="5" value="${S.pct[m]}"><span>%</span></label>`).join('')}<p id="pctTot"></p>`;pctTot()}
+function pctTot(){const e=$('pctTot');if(!e)return;const t=pctSum();e.textContent=U().total(t);e.className=t===100?'':'bad'}
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const STY={fl:['var(--line)',2],fr:['var(--soft)',3],post:['var(--soft)',3.5],st:['var(--coral)',1.4],ca:['var(--cool)'],pr:['var(--cool)'],f:['var(--warm)',4],n:['var(--ink)',4],hd:['var(--ink)',3.5],eye:['var(--coral)']};
+function svgFig(tp,sec){
+  const[x0,x1,y0,y1]=bounds(tp),W=x1-x0,H=y1-y0,X=x=>(x-x0).toFixed(1),Y=y=>(y1-y).toFixed(1);
+  let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">`;
+  for(const p of scene(tp,at(tp,sec))){const[k,c]=p,[col,w]=STY[c];
+    if(k==='l')o+=`<line x1="${X(p[2])}" y1="${Y(p[3])}" x2="${X(p[4])}" y2="${Y(p[5])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    else if(k==='r')o+=`<rect x="${X(Math.min(p[2],p[4]))}" y="${Y(Math.max(p[3],p[5]))}" width="${Math.abs(p[4]-p[2]).toFixed(1)}" height="${Math.abs(p[5]-p[3]).toFixed(1)}" rx="1.5" fill="${col}"/>`;
+    else o+=c==='hd'?`<circle cx="${X(p[2])}" cy="${Y(p[3])}" r="8" fill="var(--card)" stroke="${col}" stroke-width="${w}"/>`:`<circle cx="${X(p[2])}" cy="${Y(p[3])}" r="${p[4]}" fill="${col}"/>`}
+  return o+'</svg>'}
+const COL={w:'var(--warm)',m:'var(--coral)',c:'var(--cool)'};
+
+function build(){
+  const R=rng(S.seed*7919+S.lvl*31+S.dur),ref=S.eq.includes('reformer');
+  const ok=x=>x.l<=S.lvl&&x.e.every(e=>S.eq.includes(e))&&!x.a.some(a=>S.inj.includes(a));
+  const T=S.dur,bud={w:Math.max(3,Math.round(T*.15)),c:Math.max(3,Math.round(T*.15))};bud.m=T-bud.w-bud.c;
+  const cnt={},cur={},used=new Set(),out={w:[],m:[],c:[]};attr.clear();
+  tgt=S.mus.length>=2&&S.pct&&pctSum()===100?Object.fromEntries(S.mus.map(m=>[m,S.pct[m]*bud.m/100])):null;
+  for(const p of ['w','m','c']){
+    let left=bud[p];
+    while(left>=1){
+      const pool=X.filter(x=>x.p===p&&ok(x)&&!used.has(x.i)&&x.t<=left+0.01&&(p!=='m'||!S.mus.length||x.m.some(m=>S.mus.includes(m))));
+      const tg=p==='m'&&tgt;
+      const need=m=>(tgt[m]||0)-(cur[m]||0),pick=x=>credit(x).reduce((a,m)=>need(m)>need(a)?m:a,credit(x)[0]);
+      if(tg)for(let j=pool.length-1;j>=0;j--){const x=pool[j];if(need(pick(x))<x.t-.5)pool.splice(j,1)}
+      if(!pool.length)break;
+      let best=null,bs=-1e9;
+      for(const x of pool){
+        let s=R()*(tg?.6:2.2);
+        if(tg){const d=need(pick(x));s+=Math.min(d,x.t)*3+d*.4;
+          if(x.l===S.lvl)s+=.8;if(out[p].some(y=>y.an===x.an))s-=3;if((ref&&x.e.includes('reformer'))||(S.eq.includes('chair')&&x.e.includes('chair')))s+=1.5;if(s>bs){bs=s;best=x}continue}
+        if(S.mus.length)s+=x.m.filter(m=>S.mus.includes(m)).length?3:-1.5;
+        s-=x.m.reduce((a,m)=>a+(cnt[m]||0),0)*(S.mus.length?.25:.6);
+        if(p==='m')s+=x.l===S.lvl?(S.lvl>=3?3.5:1.5):x.l===S.lvl-1?(S.lvl>=3?1.5:.6):0;
+        if(out[p].some(y=>y.an===x.an))s-=3;
+        if(x.e.length)s+=.8;
+        if(ref&&x.e.includes('reformer'))s+=8;
+        if(S.eq.includes('chair')&&x.e.includes('chair'))s+=8;
+        if(s>bs){bs=s;best=x}
+      }
+      if(p==='m'){if(tg){const m=pick(best);cur[m]=(cur[m]||0)+best.t;attr.set(best.i,m)}else{const ms=credit(best);ms.forEach(m=>cur[m]=(cur[m]||0)+best.t/ms.length)}}
+      used.add(best.i);out[p].push(best);left-=best.t;best.m.forEach(m=>cnt[m]=(cnt[m]||0)+1);
+    }
+  }
+  for(const p of ['w','m','c'])out[p]=out[p].map(x=>{const n=swaps.get(x.i);return n!==undefined&&!used.has(n)?X[n]:x});
+  used.clear();for(const p of ['w','m','c'])out[p].forEach(x=>used.add(x.i));
+  const alt=new Map(),taken=new Set(used);
+  if(S.stu.length)for(const p of ['w','m','c'])for(const x of out[p]){
+    const hit=x.a.filter(a=>S.stu.includes(a));if(!hit.length)continue;
+    let best=null,bs=-1e9;
+    for(const y of X){if(y.p!==p&&!(p!=='c'&&y.p==='m'&&x.p==='m'))continue;if(taken.has(y.i)||!ok(y)||y.a.some(a=>S.stu.includes(a)))continue;
+      let s=y.m.filter(m=>x.m.includes(m)).length*2-Math.abs(y.t-x.t)*.3+(y.e.includes('reformer')===x.e.includes('reformer')?1.5:0)+(y.l===x.l?.5:0)+(y.p===p?1:0);
+      if(s>bs){bs=s;best=y}}
+    if(best)taken.add(best.i);alt.set(x.i,{hit,y:best});
+  }
+  return {out,alt,bud,used,ok,cut:X.filter(x=>x.l<=S.lvl&&x.e.every(e=>S.eq.includes(e))&&x.a.some(a=>S.inj.includes(a))).length};
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let last,lastAlt=new Map(),lastSlot={},openSwap=null,tgt=null,lastMM=[];const swaps=new Map();
+function swapOpts(x,ok,used){
+  return X.filter(y=>y.p===x.p&&ok(y)&&!used.has(y.i)&&y.m.some(m=>x.m.includes(m))&&(x.p!=='m'||!S.mus.length||y.m.some(m=>S.mus.includes(m))))
+   .map(y=>[y,y.m.filter(m=>x.m.includes(m)).length*2-Math.abs(y.t-x.t)*.4+(y.l===x.l?.6:0)+(y.e.join()===x.e.join()?1:0)-(y.an===x.an?1.5:0)])
+   .sort((a,b)=>b[1]-a[1]).slice(0,3).map(v=>v[0])}
+function swapHTML(u,x,ok,used){const o=swapOpts(x,ok,used);
+  return `<div class="swp"><p>${o.length?u.pickone:u.noswap}</p>${o.map(y=>`<div class="so"><div><b>${esc(N(y))}</b><span>${esc(Dz(y))} · ${y.t} min · ${y.m.map(m=>find(MUS,m)).join(', ')}</span></div><button class="how" type="button" data-i="${y.i}" aria-expanded="false">${u.how}</button><button class="pick" type="button" data-f="${x.i}" data-t="${y.i}">${u.choose}</button></div>`).join('')}</div>`}
+const MC={core:'#ff8a70',glutes:'#ffc2a8',legs:'#cdb6e8',back:'#9fd0d4',arms:'#f7c6d0',mob:'#e9ddb8'};
+const credit=x=>S.mus.length&&x.m.some(m=>S.mus.includes(m))?x.m.filter(m=>S.mus.includes(m)):x.m;
+const attr=new Map();
+const prim=x=>{const a=attr.get(x.i);return a&&credit(x).includes(a)?a:credit(x)[0]};
+const musMin=xs=>{const o={};xs.forEach(x=>{const m=prim(x);o[m]=(o[m]||0)+x.t});return MUS.filter(m=>o[m[0]]).map(m=>[m,Math.round(o[m[0]]*2)/2])};
+const fmt=m=>{const v=Math.round(m*2)/2;return Number.isInteger(v)?v+"'":Math.floor(v)+"'30"};
+const hitL=h=>h.map(i=>find(INJ,i).toLowerCase()).join(', ');
+const altHTML=(u,x)=>{const a=lastAlt.get(x.i);if(!a)return'';return a.y?`<div class="alt"><i>${esc(u.alt(hitL(a.hit)))}</i><b>${esc(N(a.y))}</b><span>${esc(Dz(a.y))}</span><button class="how" type="button" data-i="${a.y.i}" aria-expanded="false">${u.how}</button></div>`:`<div class="alt"><i>${esc(u.noalt(hitL(a.hit)))}</i></div>`};
+function render(){
+  if(cur)hide();
+  try{localStorage.setItem('pilates-builder',JSON.stringify(S))}catch(e){}
+  const u=U(),{out,alt,bud,used,ok,cut}=build();last=out;lastAlt=alt;
+  const tot={w:0,m:0,c:0};for(const p in out)tot[p]=out[p].reduce((a,x)=>a+x.t,0);
+  const all=tot.w+tot.m+tot.c,n=out.w.length+out.m.length+out.c.length;
+  const focus=S.mus.length?S.mus.map(m=>find(MUS,m).toLowerCase()).join(', '):u.full;
+  $('title').textContent=u.title(S.dur,focus);
+  $('meta').textContent=`${find(LV,S.lvl)} · ${n} ${u.ex} · ${u.about} ${Math.round(all)} min · ${S.eq.length?u.matp+S.eq.map(e=>find(EQ,e).toLowerCase()).join(', '):u.mat}`;
+  $('bar').innerHTML=['w','m','c'].map(p=>`<div data-p="${p}" style="flex:${tot[p]||.001};background:${COL[p]}">${u.ph[p]} · ${Math.round(tot[p])}′</div>`).join('');
+  {const mm=musMin(out.m),tm=mm.reduce((a,v)=>a+v[1],0)||1;lastMM=mm;let c=0;
+   $('bar2').innerHTML='';
+}
+  $('end').textContent=Math.round(all)+' min';
+  let k=0,t0=0;const fm=m=>{const v=Math.round(m*2)/2;return Number.isInteger(v)?v+'′':Math.floor(v)+'′30'};
+  const slot=lastSlot={};['w','m','c'].forEach(p=>out[p].forEach(x=>{slot[x.i]=[t0,t0+x.t];t0+=x.t}));
+  $('list').innerHTML=['w','m','c'].map(p=>`<div class="ph"><h3>${u.ph[p]}</h3><i>${Math.round(tot[p])} min</i></div>${p==='m'&&out.m.length?`<div class="pills" aria-label="${u.hovm}">${musMin(out.m).map(([m,v])=>`<span style="background:${MC[m[0]]}">${lab(m)} · <b>${v} min</b></span>`).join('')}</div>`:''}<ol>${out[p].map(x=>`<li class="ex${p==='m'?' mx':''}"${p==='m'?` style="--mc:${MC[prim(x)]}"`:''}><div class="n" style="background:${p==='m'?'var(--mc)':COL[p]}">${++k}</div><b>${esc(N(x))}</b><div class="dose">${esc(Dz(x))}<small>${x.t} min</small></div><p class="cue">${esc(C(x))}</p><div class="tags">${p==='m'?`<span class="mt">${find(MUS,prim(x))}</span>`:''}${x.l===4?`<span class="lv">${u.adv}</span>`:x.l===3?`<span class="lv">${u.int}</span>`:x.l===2?`<span>${u.bi}</span>`:''}${x.m.map(m=>`<span>${find(MUS,m)}</span>`).join('')}${x.e.map(e=>`<span>${find(EQ,e)}</span>`).join('')}</div><div class="acts"><button class="how" type="button" data-i="${x.i}" aria-expanded="false">${u.how}</button><button class="chg" type="button" data-c="${x.i}" aria-expanded="${openSwap===x.i}">${u.chg}</button></div>${openSwap===x.i?swapHTML(u,x,ok,used):''}${altHTML(u,x)}</li>`).join('')}</ol>`).join('');
+  let notes='';
+  if(alt.size)notes+=`<h4>${u.alts([...alt.values()].filter(a=>a.y).length)}</h4>`;
+  let gap='';
+  if(S.mus.length&&tot.m<bud.m-1){
+    const f=S.mus.map(m=>find(MUS,m).toLowerCase()).join(', ');
+    const sug=MUS.filter(m=>!S.mus.includes(m[0])).map(m=>[m,X.filter(x=>x.p==='m'&&ok(x)&&!used.has(x.i)&&x.m.includes(m[0])).reduce((a,x)=>a+x.t,0)]).filter(v=>v[1]>=1).sort((a,b)=>b[1]-a[1]);
+    const fit=DUR.filter(d=>d<S.dur&&d-2*Math.max(3,Math.round(d*.15))<=tot.m+1).pop();
+    gap=`<div class="gap"><p>${esc(u.gap(Math.round(tot.m),bud.m,f))}</p><div>${sug.map(([m,t])=>`<button type="button" data-add="${m[0]}">${esc(u.add(lab(m),Math.round(t)))}</button>`).join('')}${fit?`<button type="button" class="ghost" data-dur="${fit}">${esc(u.shorter(fit))}</button>`:''}</div></div>`}
+  $('gap').innerHTML=gap;
+  if(!gap&&all<S.dur-2)notes+=`<p class="warn">${u.short(Math.round(all),S.dur)}</p>`;
+  if(S.stu.length)notes+=`<h4>${u.prot}${S.stu.map(i=>find(INJ,i).toLowerCase()).join(', ')}</h4><ul>${S.stu.map(i=>`<li><b>${find(INJ,i)} :</b> ${ADV[i][S.lang==='fr'?1:0]}</li>`).join('')}</ul>`.replace(/ :<\/b>/g,S.lang==='fr'?' :</b>':':</b>');
+  $('notes').innerHTML=notes?`<div class="note">${notes}</div>`:'';
+}
+
+$('f').addEventListener('input',e=>{const t=e.target;if(!t.dataset.m)return;S.pct[t.dataset.m]=Math.max(0,Math.min(100,Math.round(+t.value||0)));pctTot();if(pctSum()===100){swaps.clear();openSwap=null;render()}});
+$('f').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.m){const m=t.dataset.m;if((+t.value||0)>0)return;S.mus=S.mus.filter(x=>x!==m);delete S.pct[m];{const ks=S.mus,sm=ks.reduce((a,k)=>a+(+S.pct[k]||0),0);if(ks.length&&sm>0&&sm!==100){ks.forEach(k=>S.pct[k]=Math.round(S.pct[k]*100/sm/5)*5);const d=100-ks.reduce((a,k)=>a+S.pct[k],0);const big=ks.reduce((a,k)=>S.pct[k]>S.pct[a]?k:a,ks[0]);S.pct[big]+=d}}const c=$('mus-'+m);if(c)c.checked=false;reset();pctUI();render();toast(U().removed(find(MUS,m)));return}
+  if(t.name==='lvl')S.lvl=+t.value;else if(t.name==='dur')S.dur=+t.value;
+  else S[t.name]=[...document.querySelectorAll(`input[name=${t.name}]:checked`)].map(i=>i.value);
+  if(t.name!=='stu')reset();
+  if(t.name==='mus'){S.pct=null;pctUI()}
+  render();
+});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===S.lang)return;S.lang=b.dataset.l;S.langSet=true;controls();render()});
+const L0=$('list');L0.addEventListener('click',e=>{const c=e.target.closest('.chg'),k=e.target.closest('.pick');
+  if(c){openSwap=openSwap===+c.dataset.c?null:+c.dataset.c;render();const el=document.querySelector(`.chg[data-c="${c.dataset.c}"]`);el&&el.focus()}
+  if(k){const f=+k.dataset.f,t=+k.dataset.t;let key=f;for(const[a,b]of swaps)if(b===f)key=a;swaps.set(key,t);openSwap=null;render();toast(U().swapped)}});
+{const tl=document.querySelector('.tl');let pin=false;const on=v=>tl.classList.toggle('show',v);
+ $('bar').addEventListener('pointerover',e=>{if(e.target.closest('[data-p=m][tabindex]'))on(true)});
+ $('bar').addEventListener('pointerout',e=>{if(!pin&&e.target.closest('[data-p=m]')&&!e.target.closest('[data-p=m]').contains(e.relatedTarget))on(false)});
+ $('bar').addEventListener('click',e=>{if(e.target.closest('[data-p=m][tabindex]')){pin=!pin;on(pin)}});
+ $('bar').addEventListener('focusin',e=>{if(e.target.closest('[data-p=m]'))on(true)});
+ $('bar').addEventListener('focusout',()=>{if(!pin)on(false)});
+ document.addEventListener('click',e=>{if(pin&&!e.target.closest('.tl')){pin=false;on(false)}})}
+const reset=()=>{swaps.clear();openSwap=null;tgt=null};
+
+$('gap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;reset();if(b.dataset.add){S.mus.push(b.dataset.add);S.pct=null}if(b.dataset.dur)S.dur=+b.dataset.dur;controls();render()});
+$('shuffle').addEventListener('click',()=>{S.seed++;swaps.clear();openSwap=null;render()});
+$('copy').addEventListener('click',async()=>{
+  const u=U();let k=0;const txt=$('title').textContent+'\n'+$('meta').textContent+'\n'+['w','m','c'].map(p=>`\n${u.ph[p]}\n`+last[p].map(x=>{const a=lastAlt.get(x.i);return `${++k}. ${N(x)} — ${Dz(x)} (${x.t} min)\n   ${C(x)}`+(a?'\n   ↳ '+(a.y?`${u.alt(hitL(a.hit))} ${N(a.y)} — ${Dz(a.y)}`:u.noalt(hitL(a.hit))):'')}).join('\n')).join('\n');
+  let msg=u.copied;try{await navigator.clipboard.writeText(txt)}catch(e){msg=u.blocked}
+  toast(msg);
+});
+const pop=$('pop'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=null,pinned=false,raf=0,t0=0;
+function loop(ts){if(!cur)return;if(!t0)t0=ts;pop.querySelector('.fig').innerHTML=svgFig(cur.tp,still?T[cur.tp].s:(ts-t0)/1000);if(!still)raf=requestAnimationFrame(loop)}
+function show(btn){
+  const x=X[+btn.dataset.i],tp=x.an;if(!T[tp])return;
+  if(cur&&cur.btn===btn)return;hide();
+  cur={btn,tp};btn.setAttribute('aria-expanded','true');
+  pop.innerHTML='<div class="fig"></div><b></b><p></p>';pop.querySelector('b').textContent=N(x);pop.querySelector('p').textContent=C(x);
+  pop.hidden=false;const b=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px';
+  pop.style.top=(b.bottom+8+h<innerHeight?b.bottom+8:Math.max(8,b.top-h-8))+'px';
+  t0=0;raf=requestAnimationFrame(loop)}
+function hide(){if(!cur)return;cancelAnimationFrame(raf);cur.btn.setAttribute('aria-expanded','false');cur=null;pinned=false;pop.hidden=true}
+const L=$('list');
+L.addEventListener('pointerover',e=>{const b=e.target.closest('.how');if(b&&e.pointerType==='mouse')show(b)});
+L.addEventListener('pointerout',e=>{const b=e.target.closest('.how');if(b&&!pinned&&e.pointerType==='mouse'&&!b.contains(e.relatedTarget))hide()});
+L.addEventListener('click',e=>{const b=e.target.closest('.how');if(!b)return;if(cur&&cur.btn===b&&pinned){hide();return}show(b);pinned=true});
+L.addEventListener('focusin',e=>{const b=e.target.closest('.how');if(b)show(b)});
+L.addEventListener('focusout',e=>{if(e.target.closest('.how')&&!pinned)hide()});
+document.addEventListener('click',e=>{if(pinned&&!e.target.closest('.how')&&!pop.contains(e.target))hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+addEventListener('scroll',()=>{if(cur)hide()},{passive:true});
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2200)};
+let dl=null;
+if(window.claude?.use)window.claude.use('downloads').then(d=>{dl=d;if(d&&window.jspdf)$('pdf').hidden=false}).catch(()=>{});
+else if(window.jspdf)$('pdf').hidden=false;
+const asc=t=>t.replace(/[–—]/g,'-').replace(/×/g,'x').replace(/′/g,' min').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,'oe').replace(/[^\x00-\xff]/g,'');
+const PC={fl:[220,205,215],fr:[170,150,165],post:[120,95,115],st:[255,90,60],ca:[200,180,230],pr:[200,180,230],f:[255,173,143],n:[59,29,63],hd:[59,29,63],eye:[255,90,60],gh:[228,212,222],ghh:[228,212,222]};
+function pdfFig(doc,tp,bx,by,bw,bh){
+  const[x0,x1,y0,y1]=bounds(tp),sc=Math.min(bw/(x1-x0),bh/(y1-y0)),ox=bx+bw-(x1-x0)*sc,X=x=>ox+(x-x0)*sc,Y=y=>by+bh-(y-y0)*sc;
+  doc.setLineCap('round');const K=T[tp].k;
+  for(const p of [...scene(tp,K[0],true),...scene(tp,K[1])]){const[k,c]=p,col=PC[c];
+    if(k==='l'){doc.setDrawColor(...col);doc.setLineWidth(c==='st'?.5:c==='fl'?.8:c==='fr'||c==='post'?1.2:2);doc.line(X(p[2]),Y(p[3]),X(p[4]),Y(p[5]))}
+    else if(k==='r'){doc.setFillColor(...col);doc.rect(X(Math.min(p[2],p[4])),Y(Math.max(p[3],p[5])),Math.abs(p[4]-p[2])*sc,Math.abs(p[5]-p[3])*sc,'F')}
+    else if(c==='hd'||c==='ghh'){doc.setDrawColor(...col);doc.setLineWidth(2);doc.setFillColor(255,255,255);doc.circle(X(p[2]),Y(p[3]),8*sc,'FD')}
+    else{doc.setFillColor(...col);doc.circle(X(p[2]),Y(p[3]),p[4]*sc,'F')}}
+  doc.setLineCap('butt');doc.setLineWidth(.6)}
+$('pdf').addEventListener('click',async()=>{
+  const u=U(),doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
+  const W=595,M=48,CW=W-2*M,RGB={w:[255,173,143],m:[255,90,60],c:[183,154,214]};
+  let y=M;
+  const need=h=>{if(y+h>842-M){doc.addPage();y=M}};
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(59,29,63);
+  doc.splitTextToSize(asc($('title').textContent),CW).forEach(l=>{doc.text(l,M,y+16);y+=26});
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(110,90,104);
+  doc.splitTextToSize(asc($('meta').textContent),CW).forEach(l=>{doc.text(l,M,y+6);y+=14});
+  y+=8;
+  const tot=['w','m','c'].map(p=>last[p].reduce((a,x)=>a+x.t,0)),sum=tot.reduce((a,b)=>a+b,0)||1;let bx=M;
+  ['w','m','c'].forEach((p,i)=>{const w=CW*tot[i]/sum;if(w<1)return;doc.setFillColor(...RGB[p]);doc.rect(bx,y,w-2,22,'F');doc.setTextColor(42,20,48);doc.setFont('helvetica','bold');doc.setFontSize(9);let lb=asc(`${u.ph[p]} ${Math.round(tot[i])} min`);if(doc.getTextWidth(lb)+12>w)lb=`${Math.round(tot[i])} min`;if(doc.getTextWidth(lb)+12<=w)doc.text(lb,bx+6,y+14);bx+=w});
+  y+=34;doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(130,115,126);doc.text(asc(u.fig),W-M,y,{align:'right'});y+=16;let k=0;
+  ['w','m','c'].forEach((p,pi)=>{
+    need(40);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(34,19,31);doc.text(asc(`${u.ph[p]}  (${Math.round(tot[pi])} min)`),M,y);y+=18;
+    if(p==='m'&&last.m.length){doc.setFont('helvetica','bold');doc.setFontSize(9);let px=M;y+=2;musMin(last.m).forEach(([m,v])=>{const h=MC[m[0]],t=asc(`${lab(m)} - ${v} min`),w=doc.getTextWidth(t)+16;if(px+w>M+CW){px=M;y+=20}
+      doc.setFillColor(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));doc.roundedRect(px,y-10,w,15,7,7,'F');doc.setTextColor(42,20,48);doc.text(t,px+8,y);px+=w+6});y+=20}
+    for(const x of last[p]){
+      doc.setFont('helvetica','normal');doc.setFontSize(10);
+      const cue=doc.splitTextToSize(asc(C(x)),CW-150);
+      const al=lastAlt.get(x.i),altl=al?doc.splitTextToSize(asc(al.y?`${u.alt(hitL(al.hit))} ${N(al.y)} (${Dz(al.y)})`:u.noalt(hitL(al.hit))),CW-150):[];
+      need(Math.max(34+cue.length*13+altl.length*13+(al?4:0),70));const top=y;
+      {const c=p==='m'?MC[prim(x)]:null;if(c)doc.setFillColor(parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16));else doc.setFillColor(...RGB[p])}doc.circle(M+11,y+4,11,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(42,20,48);doc.text(String(++k),M+11,y+7.5,{align:'center'});
+      doc.setFontSize(12);doc.setTextColor(34,19,31);doc.text(doc.splitTextToSize(asc(N(x)),CW-200)[0],M+30,y+8);
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(asc(`${Dz(x)} - ${x.t} min`),W-M,y+8,{align:'right'});
+      y+=22;doc.setTextColor(90,75,86);cue.forEach(l=>{doc.text(l,M+30,y);y+=13});
+      if(al){y+=3;doc.setFont('helvetica','bold');doc.setTextColor(214,64,36);altl.forEach(l=>{doc.text(l,M+30,y);y+=13});doc.setFont('helvetica','normal')}
+      if(T[x.an])pdfFig(doc,x.an,W-M-110,top+16,110,48);
+      y=Math.max(y,top+64);
+      doc.setDrawColor(234,223,230);doc.setLineWidth(.6);doc.line(M,y+4,W-M,y+4);y+=18;
+    }
+    y+=6;
+  });
+  if(S.stu.length){need(30+S.stu.length*28);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(34,19,31);doc.text(asc(u.notes),M,y);y+=16;doc.setFont('helvetica','normal');doc.setFontSize(10);
+    S.stu.forEach(i=>doc.splitTextToSize(asc(`${find(INJ,i)} : ${ADV[i][S.lang==='fr'?1:0]}`),CW).forEach(l=>{need(14);doc.text(l,M,y);y+=13}));y+=8}
+  need(30);doc.setFontSize(8.5);doc.setTextColor(130,115,126);
+  doc.splitTextToSize(asc(u.fine),CW).forEach(l=>{doc.text(l,M,y);y+=11});
+  const name=`pilates-${S.dur}min-${(S.mus.length?S.mus.join('-'):(S.lang==='fr'?'complet':'full-body'))}.pdf`;
+  if(!dl){doc.save(name);return}
+  try{await dl.save({filename:name,data:doc.output('blob')});toast(u.saved)}
+  catch(e){toast(e?.code==='declined'?u.cancel:u.fail)}
+});
+controls();
+render();
+
+}
+</script>
+</body>
+</html>
