@@ -461,17 +461,29 @@ const ptip=(g,c)=>c.pd==='l'?g.l1[1]:c.pd==='l2'?g.l2[1]:c.pd==='a'?g.a1[1]:c.tp
 const RF=rf=>({cs:[-62,10],an:'p',...rf});
 const anc=(g,a)=>a==='f'?g.l1[1][0]:a==='f2'?g.l2[1][0]:g.P[0];
 function pts(g){return[g.P,g.S,[g.H[0]-8,g.H[1]-8],[g.H[0]+8,g.H[1]+8],...g.a1,...g.a2,...g.l1,...g.l2].filter(p=>typeof p!=='number')}
-function bounds(tp){
-  if(T[tp].bb)return T[tp].bb;
+function eqProps(tp,g,eq){
+  if(!eq||!eq.length)return[];
+  const has=k=>eq.includes(k),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  if(tp==='bridge'&&(has('ring')||has('ball'))){const[mx,my]=mid(g.l1[0],g.l2[0]);return[has('ring')?['o','pr',mx,my,9]:['c','pr',mx,my,7]]}
+  if(tp==='dll'&&(has('ring')||has('ball'))){const[mx,my]=mid(g.l1[1],g.l2[1]);return[has('ring')?['o','pr',mx,my,8]:['c','pr',mx,my,6]]}
+  if((tp==='armopen'||tp==='teaser')&&has('ring')){const[mx,my]=mid(g.a1[1],g.a2[1]);return[['o','pr',mx,my,10]]}
+  if(tp==='squat'&&has('ball'))return[['c','pr',(g.P[0]-9)/2,g.P[1]+15,8]];
+  if((tp==='curl'||tp==='wlunge')&&has('weights')){const h1=g.a1[1],h2=g.a2[1];return[['r','pr',h1[0]-5,h1[1]-3,h1[0]+5,h1[1]+3],['r','pr',h2[0]-5,h2[1]-3,h2[0]+5,h2[1]+3]]}
+  return[]}
+function bounds(tp,eq){
+  const key=eq&&eq.length?eq.slice().sort().join(','):'';
+  T[tp]._bb=T[tp]._bb||{};
+  if(T[tp]._bb[key])return T[tp]._bb[key];
   let x0=1e9,x1=-1e9,y1=-1e9;const K=T[tp].k,rf=T[tp].rf&&RF(T[tp].rf),ex=x=>{x0=Math.min(x0,x);x1=Math.max(x1,x)};
-  for(let i=0;i<K.length;i++)for(const u of[0,.5]){const g=fig(pose(K[i],K[(i+1)%K.length],u));pts(g).forEach(p=>{ex(p[0]);y1=Math.max(y1,p[1])});if(rf){const c=anc(g,rf.an);ex(c+rf.cs[0]);ex(c+rf.cs[1])}}
+  for(let i=0;i<K.length;i++)for(const u of[0,.5]){const g=fig(pose(K[i],K[(i+1)%K.length],u));pts(g).forEach(p=>{ex(p[0]);y1=Math.max(y1,p[1])});if(rf){const c=anc(g,rf.an);ex(c+rf.cs[0]);ex(c+rf.cs[1])}
+    for(const p of eqProps(tp,g,eq))if(p[0]==='r'){ex(p[2]-6);ex(p[4]+6);y1=Math.max(y1,p[5]+6)}else{ex(p[2]-p[4]-4);ex(p[2]+p[4]+4);y1=Math.max(y1,p[3]+p[4]+4)}}
   for(const p of T[tp].pr||[])if(p[0]!=='c'){ex(p[1]);ex(p[3])}
   const ch=T[tp].ch;if(ch){ex(ch.b[0]);ex(ch.b[1]);y1=Math.max(y1,CH8);if(ch.tp)ex(ch.tp[0])}
   if(rf){if(rf.fb!==undefined){ex(rf.fb-4);ex(rf.fb+4)}if(rf.pl!==undefined){ex(rf.pl-4);y1=Math.max(y1,rf.plh)}}
-  return T[tp].bb=[x0-10,x1+10,rf?-26:-4,y1+8]}
+  return T[tp]._bb[key]=[x0-10,x1+10,rf?-26:-4,y1+8]}
 // a drawing as primitives: [kind, style, ...coords]; kinds l=line, r=rect, c=circle
-function scene(tp,q,ghost){
-  const g=fig(q),[x0,x1]=bounds(tp),rf=T[tp].rf&&RF(T[tp].rf),o=[];
+function scene(tp,q,ghost,eq){
+  const g=fig(q),[x0,x1]=bounds(tp,eq),rf=T[tp].rf&&RF(T[tp].rf),o=[];
   if(rf&&!ghost){const a=x0+6,b=x1-6;o.push(['l','fl',x0,-22,x1,-22],['l','fr',a+6,-22,a+6,-8],['l','fr',b-6,-22,b-6,-8],['r','fr',a,-10,b,-5]);
     if(rf.pl!==undefined)o.push(['l','post',rf.pl,-6,rf.pl,rf.plh]);
     if(rf.fb!==undefined)o.push(['l','post',rf.fb,-6,rf.fb,rf.fh]);
@@ -479,6 +491,7 @@ function scene(tp,q,ghost){
   else if(!ghost)o.push(['l','fl',x0,0,x1,0]);
   const ch=T[tp].ch;if(ch&&!ghost){const t=ptip(g,ch);o.push(['r','ca',ch.b[0],0,ch.b[1],CH8],['l','post',ch.hx,8,t[0],t[1]])}
   if(!ghost)for(const p of T[tp].pr||[])o.push(p[0]==='c'?['c','pr',p[1],p[2],p[3]]:p[0]==='r'?['r','pr',p[1],p[2],p[3],p[4]]:['l','pr',p[1],p[2],p[3],p[4]]);
+  if(!ghost)for(const p of eqProps(tp,g,eq))o.push(p);
   if(rf&&rf.st&&!ghost){const tg=rf.st==='a'?[g.a1[1],g.a2[1]]:rf.st==='l'?[g.l1[1],g.l2[1]]:[g.l1[1]];tg.forEach(t=>o.push(['l','st',rf.pl,rf.plh,t[0],t[1]]))}
   for(const[c,a,b]of segs(g))o.push(['l',ghost?'gh':c,a[0],a[1],b[0],b[1]]);
   o.push(['c',ghost?'ghh':'hd',g.H[0],g.H[1],8]);
@@ -539,12 +552,13 @@ function pctUI(){
 function pctTot(){const e=$('pctTot');if(!e)return;const t=pctSum();e.textContent=U().total(t);e.className=t===100?'':'bad'}
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const STY={fl:['var(--line)',2],fr:['var(--soft)',3],post:['var(--soft)',3.5],st:['var(--coral)',1.4],ca:['var(--cool)'],pr:['var(--cool)'],f:['var(--warm)',4],n:['var(--ink)',4],hd:['var(--ink)',3.5],eye:['var(--coral)']};
-function svgFig(tp,sec){
-  const[x0,x1,y0,y1]=bounds(tp),W=x1-x0,H=y1-y0,X=x=>(x-x0).toFixed(1),Y=y=>(y1-y).toFixed(1);
+function svgFig(tp,sec,eq){
+  const[x0,x1,y0,y1]=bounds(tp,eq),W=x1-x0,H=y1-y0,X=x=>(x-x0).toFixed(1),Y=y=>(y1-y).toFixed(1);
   let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">`;
-  for(const p of scene(tp,at(tp,sec))){const[k,c]=p,[col,w]=STY[c];
+  for(const p of scene(tp,at(tp,sec),false,eq)){const[k,c]=p,[col,w]=STY[c];
     if(k==='l')o+=`<line x1="${X(p[2])}" y1="${Y(p[3])}" x2="${X(p[4])}" y2="${Y(p[5])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
     else if(k==='r')o+=`<rect x="${X(Math.min(p[2],p[4]))}" y="${Y(Math.max(p[3],p[5]))}" width="${Math.abs(p[4]-p[2]).toFixed(1)}" height="${Math.abs(p[5]-p[3]).toFixed(1)}" rx="1.5" fill="${col}"/>`;
+    else if(k==='o')o+=`<circle cx="${X(p[2])}" cy="${Y(p[3])}" r="${p[4]}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
     else o+=c==='hd'?`<circle cx="${X(p[2])}" cy="${Y(p[3])}" r="8" fill="var(--card)" stroke="${col}" stroke-width="${w}"/>`:`<circle cx="${X(p[2])}" cy="${Y(p[3])}" r="${p[4]}" fill="${col}"/>`}
   return o+'</svg>'}
 const COL={w:'var(--warm)',m:'var(--coral)',c:'var(--cool)'};
@@ -673,11 +687,11 @@ $('copy').addEventListener('click',async()=>{
 });
 const pop=$('pop'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=null,pinned=false,raf=0,t0=0;
-function loop(ts){if(!cur)return;if(!t0)t0=ts;pop.querySelector('.fig').innerHTML=svgFig(cur.tp,still?T[cur.tp].s:(ts-t0)/1000);if(!still)raf=requestAnimationFrame(loop)}
+function loop(ts){if(!cur)return;if(!t0)t0=ts;pop.querySelector('.fig').innerHTML=svgFig(cur.tp,still?T[cur.tp].s:(ts-t0)/1000,cur.eq);if(!still)raf=requestAnimationFrame(loop)}
 function show(btn){
   const x=X[+btn.dataset.i],tp=x.an;if(!T[tp])return;
   if(cur&&cur.btn===btn)return;hide();
-  cur={btn,tp};btn.setAttribute('aria-expanded','true');
+  cur={btn,tp,eq:x.e};btn.setAttribute('aria-expanded','true');
   pop.innerHTML='<div class="fig"></div><b></b><p></p>';pop.querySelector('b').textContent=N(x);pop.querySelector('p').textContent=C(x);
   pop.hidden=false;const b=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
   pop.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px';
@@ -699,12 +713,13 @@ if(window.claude?.use)window.claude.use('downloads').then(d=>{dl=d;if(d&&window.
 else if(window.jspdf)$('pdf').hidden=false;
 const asc=t=>t.replace(/[–—]/g,'-').replace(/×/g,'x').replace(/′/g,' min').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,'oe').replace(/[^\x00-\xff]/g,'');
 const PC={fl:[220,205,215],fr:[170,150,165],post:[120,95,115],st:[255,90,60],ca:[200,180,230],pr:[200,180,230],f:[255,173,143],n:[59,29,63],hd:[59,29,63],eye:[255,90,60],gh:[228,212,222],ghh:[228,212,222]};
-function pdfFig(doc,tp,bx,by,bw,bh){
-  const[x0,x1,y0,y1]=bounds(tp),sc=Math.min(bw/(x1-x0),bh/(y1-y0)),ox=bx+bw-(x1-x0)*sc,X=x=>ox+(x-x0)*sc,Y=y=>by+bh-(y-y0)*sc;
+function pdfFig(doc,tp,eq,bx,by,bw,bh){
+  const[x0,x1,y0,y1]=bounds(tp,eq),sc=Math.min(bw/(x1-x0),bh/(y1-y0)),ox=bx+bw-(x1-x0)*sc,X=x=>ox+(x-x0)*sc,Y=y=>by+bh-(y-y0)*sc;
   doc.setLineCap('round');const K=T[tp].k;
-  for(const p of [...scene(tp,K[0],true),...scene(tp,K[1])]){const[k,c]=p,col=PC[c];
+  for(const p of [...scene(tp,K[0],true,eq),...scene(tp,K[1],false,eq)]){const[k,c]=p,col=PC[c];
     if(k==='l'){doc.setDrawColor(...col);doc.setLineWidth(c==='st'?.5:c==='fl'?.8:c==='fr'||c==='post'?1.2:2);doc.line(X(p[2]),Y(p[3]),X(p[4]),Y(p[5]))}
     else if(k==='r'){doc.setFillColor(...col);doc.rect(X(Math.min(p[2],p[4])),Y(Math.max(p[3],p[5])),Math.abs(p[4]-p[2])*sc,Math.abs(p[5]-p[3])*sc,'F')}
+    else if(k==='o'){doc.setDrawColor(...col);doc.setLineWidth(1.4);doc.circle(X(p[2]),Y(p[3]),p[4]*sc,'S')}
     else if(c==='hd'||c==='ghh'){doc.setDrawColor(...col);doc.setLineWidth(2);doc.setFillColor(255,255,255);doc.circle(X(p[2]),Y(p[3]),8*sc,'FD')}
     else{doc.setFillColor(...col);doc.circle(X(p[2]),Y(p[3]),p[4]*sc,'F')}}
   doc.setLineCap('butt');doc.setLineWidth(.6)}
@@ -736,7 +751,7 @@ $('pdf').addEventListener('click',async()=>{
       doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(asc(`${Dz(x)} - ${x.t} min`),W-M,y+8,{align:'right'});
       y+=22;doc.setTextColor(90,75,86);cue.forEach(l=>{doc.text(l,M+30,y);y+=13});
       if(al){y+=3;doc.setFont('helvetica','bold');doc.setTextColor(214,64,36);altl.forEach(l=>{doc.text(l,M+30,y);y+=13});doc.setFont('helvetica','normal')}
-      if(T[x.an])pdfFig(doc,x.an,W-M-110,top+16,110,48);
+      if(T[x.an])pdfFig(doc,x.an,x.e,W-M-110,top+16,110,48);
       y=Math.max(y,top+64);
       doc.setDrawColor(234,223,230);doc.setLineWidth(.6);doc.line(M,y+4,W-M,y+4);y+=18;
     }
