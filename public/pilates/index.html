@@ -606,9 +606,11 @@ function build(){
   const T=S.dur,bud={w:Math.max(3,Math.round(T*.15)),c:Math.max(3,Math.round(T*.15))};bud.m=T-bud.w-bud.c;
   const cnt={},cur={},used=new Set(),out={w:[],m:[],c:[]};attr.clear();
   const prevIds=prevPicks;
+  const MAX_TRANSITIONS=3;
+  let lastPos=null,transitions=0;
   tgt=S.mus.length>=2&&S.pct&&pctSum()===100?Object.fromEntries(S.mus.map(m=>[m,S.pct[m]*bud.m/100])):null;
   for(const p of ['w','m','c']){
-    let left=bud[p],lastPos=null,posStreak=0;
+    let left=bud[p];
     while(left>=1){
       const pool=X.filter(x=>x.p===p&&ok(x)&&!used.has(x.i)&&x.t<=left+0.01&&(p!=='m'||!S.mus.length||x.m.some(m=>S.mus.includes(m))));
       const tg=p==='m'&&tgt;
@@ -619,7 +621,7 @@ function build(){
       for(const x of pool){
         let s=R()*(tg?.6:2.2);
         if(prevIds.has(x.i))s-=4;
-        if(lastPos){const same=posOf(x)===lastPos;s+=posStreak>=4?(same?-2.5:3):(same?1.6:-1.2)}
+        if(lastPos){const same=posOf(x)===lastPos;s+=same?1.8:(transitions>=MAX_TRANSITIONS?-200:-4.5)}
         if(tg){const d=need(pick(x));s+=Math.min(d,x.t)*3+d*.4;
           if(x.l===S.lvl)s+=.8;if(out[p].some(y=>y.an===x.an))s-=3;if((ref&&x.e.includes('reformer'))||(S.eq.includes('chair')&&x.e.includes('chair')))s+=1.5;if(s>bs){bs=s;best=x}continue}
         if(S.mus.length)s+=x.m.filter(m=>S.mus.includes(m)).length?3:-1.5;
@@ -633,7 +635,7 @@ function build(){
       }
       if(p==='m'){if(tg){const m=pick(best);cur[m]=(cur[m]||0)+best.t;attr.set(best.i,m)}else{const ms=credit(best);ms.forEach(m=>cur[m]=(cur[m]||0)+best.t/ms.length)}}
       used.add(best.i);out[p].push(best);left-=best.t;best.m.forEach(m=>cnt[m]=(cnt[m]||0)+1);
-      const bp=posOf(best);if(bp===lastPos)posStreak++;else{lastPos=bp;posStreak=1}
+      const bp=posOf(best);if(lastPos!==null&&bp!==lastPos)transitions++;lastPos=bp;
     }
   }
   for(const p of ['w','m','c'])out[p]=out[p].map(x=>{const n=swaps.get(x.i);return n!==undefined&&!used.has(n)?X[n]:x});
